@@ -1,0 +1,772 @@
+{
+ "resolved": {
+  "AAPL": {
+   "cik": "320193",
+   "title": "Apple Inc."
+  },
+  "NVDA": {
+   "cik": "1045810",
+   "title": "NVIDIA CORP"
+  },
+  "AMD": {
+   "cik": "2488",
+   "title": "ADVANCED MICRO DEVICES INC"
+  },
+  "GOOG": {
+   "cik": "1652044",
+   "title": "Alphabet Inc."
+  },
+  "TSLA": {
+   "cik": "1318605",
+   "title": "Tesla, Inc."
+  },
+  "AVGO": {
+   "cik": "1730168",
+   "title": "Broadcom Inc."
+  },
+  "GE": {
+   "cik": "40545",
+   "title": "GENERAL ELECTRIC CO"
+  },
+  "SPCX": {
+   "cik": "1181412",
+   "title": "SPACE EXPLORATION TECHNOLOGIES CORP"
+  },
+  "QCOM": {
+   "cik": "804328",
+   "title": "QUALCOMM INC/DE"
+  },
+  "NOW": {
+   "cik": "1373715",
+   "title": "ServiceNow, Inc."
+  },
+  "NET": {
+   "cik": "1477333",
+   "title": "Cloudflare, Inc."
+  },
+  "NBIS": {
+   "cik": "1513845",
+   "title": "Nebius Group N.V."
+  },
+  "ALNY": {
+   "cik": "1178670",
+   "title": "ALNYLAM PHARMACEUTICALS, INC."
+  },
+  "ASML": {
+   "cik": "937966",
+   "title": "ASML HOLDING NV"
+  },
+  "MSFT": {
+   "cik": "789019",
+   "title": "MICROSOFT CORP"
+  },
+  "AMZN": {
+   "cik": "1018724",
+   "title": "AMAZON COM INC"
+  },
+  "META": {
+   "cik": "1326801",
+   "title": "Meta Platforms, Inc."
+  },
+  "NFLX": {
+   "cik": "1065280",
+   "title": "NETFLIX INC"
+  },
+  "BKNG": {
+   "cik": "1075531",
+   "title": "Booking Holdings Inc."
+  },
+  "ABNB": {
+   "cik": "1559720",
+   "title": "Airbnb, Inc."
+  },
+  "UNH": {
+   "cik": "731766",
+   "title": "UNITEDHEALTH GROUP INC"
+  },
+  "SPGI": {
+   "cik": "64040",
+   "title": "S&P Global Inc."
+  },
+  "BABA": {
+   "cik": "1577552",
+   "title": "Alibaba Group Holding Ltd"
+  },
+  "V": {
+   "cik": "1403161",
+   "title": "VISA INC."
+  },
+  "ORCL": {
+   "cik": "1341439",
+   "title": "ORACLE CORP"
+  },
+  "PLTR": {
+   "cik": "1321655",
+   "title": "Palantir Technologies Inc."
+  },
+  "NVO": {
+   "cik": "353278",
+   "title": "NOVO NORDISK A S"
+  },
+  "CRM": {
+   "cik": "1108524",
+   "title": "Salesforce, Inc."
+  },
+  "DIS": {
+   "cik": "1744489",
+   "title": "Walt Disney Co"
+  },
+  "UBER": {
+   "cik": "1543151",
+   "title": "Uber Technologies, Inc"
+  },
+  "BX": {
+   "cik": "1393818",
+   "title": "Blackstone Inc."
+  },
+  "PANW": {
+   "cik": "1327567",
+   "title": "Palo Alto Networks Inc"
+  },
+  "FTNT": {
+   "cik": "1262039",
+   "title": "Fortinet, Inc."
+  },
+  "HCA": {
+   "cik": "860730",
+   "title": "HCA Healthcare, Inc."
+  },
+  "HOOD": {
+   "cik": "1783879",
+   "title": "Robinhood Markets, Inc."
+  },
+  "WM": {
+   "cik": "823768",
+   "title": "WASTE MANAGEMENT INC"
+  },
+  "COIN": {
+   "cik": "1679788",
+   "title": "Coinbase Global, Inc."
+  },
+  "DDOG": {
+   "cik": "1561550",
+   "title": "Datadog, Inc."
+  },
+  "CPRT": {
+   "cik": "900075",
+   "title": "COPART INC"
+  },
+  "SOFI": {
+   "cik": "1818874",
+   "title": "SoFi Technologies, Inc."
+  },
+  "RGTI": {
+   "cik": "1838359",
+   "title": "Rigetti Computing, Inc."
+  },
+  "BBAI": {
+   "cik": "1836981",
+   "title": "BigBear.ai Holdings, Inc."
+  },
+  "AEM": {
+   "cik": "2809",
+   "title": "AGNICO EAGLE MINES LTD"
+  },
+  "GFI": {
+   "cik": "1172724",
+   "title": "GOLD FIELDS LTD"
+  },
+  "MSTR": {
+   "cik": "1050446",
+   "title": "Strategy Inc"
+  },
+  "MARA": {
+   "cik": "1507605",
+   "title": "MARA Holdings, Inc."
+  },
+  "DSGX": {
+   "cik": "1050140",
+   "title": "DESCARTES SYSTEMS GROUP INC"
+  },
+  "MA": {
+   "cik": "1141391",
+   "title": "Mastercard Inc"
+  },
+  "MELI": {
+   "cik": "1099590",
+   "title": "MERCADOLIBRE INC"
+  },
+  "VEEV": {
+   "cik": "1393052",
+   "title": "VEEVA SYSTEMS INC"
+  },
+  "TTD": {
+   "cik": "1671933",
+   "title": "Trade Desk, Inc."
+  },
+  "MSI": {
+   "cik": "68505",
+   "title": "Motorola Solutions, Inc."
+  },
+  "NLST": {
+   "cik": "1282631",
+   "title": "NETLIST INC"
+  },
+  "ICE": {
+   "cik": "1571949",
+   "title": "Intercontinental Exchange, Inc."
+  },
+  "ANT": {
+   "cik": "2130357",
+   "title": "Anthropic, PBC"
+  },
+  "LIN": {
+   "cik": "1707925",
+   "title": "LINDE PLC"
+  },
+  "MU": {
+   "cik": "723125",
+   "title": "MICRON TECHNOLOGY INC"
+  },
+  "SNDK": {
+   "cik": "2023554",
+   "title": "Sandisk Corp"
+  },
+  "BRK-B": {
+   "cik": "1067983",
+   "title": "BERKSHIRE HATHAWAY INC"
+  },
+  "JPM": {
+   "cik": "19617",
+   "title": "JPMORGAN CHASE & CO"
+  },
+  "LLY": {
+   "cik": "59478",
+   "title": "ELI LILLY & Co"
+  },
+  "XOM": {
+   "cik": "2115436",
+   "title": "ExxonMobil Holdings Corp"
+  },
+  "WMT": {
+   "cik": "104169",
+   "title": "Walmart Inc."
+  }
+ },
+ "unresolved": {
+  "FEDERALBNK.NS": "skipped on purpose (ETF, foreign/OTC listing or crypto: no BlackRock stock filings to read)",
+  "BTC-USD": "skipped on purpose (ETF, foreign/OTC listing or crypto: no BlackRock stock filings to read)",
+  "SSNLF": "skipped on purpose (ETF, foreign/OTC listing or crypto: no BlackRock stock filings to read)",
+  "NUGT": "skipped on purpose (ETF, foreign/OTC listing or crypto: no BlackRock stock filings to read)",
+  "GRID": "skipped on purpose (ETF, foreign/OTC listing or crypto: no BlackRock stock filings to read)"
+ },
+ "cusips": {
+  "AAPL": {
+   "cusips": [
+    "037833100"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NVDA": {
+   "cusips": [
+    "67066G104",
+    "N97284108"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "AMD": {
+   "cusips": [
+    "007903107"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "TSLA": {
+   "cusips": [
+    "88160R101"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "AVGO": {
+   "cusips": [
+    "11135F101"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "GE": {
+   "cusips": [
+    "369604301"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "SPCX": {
+   "cusips": [
+    "84615Q103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "QCOM": {
+   "cusips": [
+    "55318A108",
+    "747525103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NOW": {
+   "cusips": [
+    "81762P102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NET": {
+   "cusips": [
+    "18915M107"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NBIS": {
+   "cusips": [
+    "N97284108"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "ALNY": {
+   "cusips": [
+    "02043Q107"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "ASML": {
+   "cusips": [
+    "N07059202"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MSFT": {
+   "cusips": [
+    "594918104"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "AMZN": {
+   "cusips": [
+    "008470106",
+    "023135106",
+    "98386P102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "META": {
+   "cusips": [
+    "30303M102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NFLX": {
+   "cusips": [
+    "64110L106"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "BKNG": {
+   "cusips": [
+    "09857L108"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "ABNB": {
+   "cusips": [
+    "009066101"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "UNH": {
+   "cusips": [
+    "91324P102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "SPGI": {
+   "cusips": [
+    "78409V104"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "BABA": {
+   "cusips": [
+    "01609W102",
+    "G9897K105"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "V": {
+   "cusips": [
+    "92826C839"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "ORCL": {
+   "cusips": [
+    "68389X105"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "PLTR": {
+   "cusips": [
+    "868927203"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NVO": {
+   "cusips": [
+    "45781K105"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "CRM": {
+   "cusips": [
+    "79466L302"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "DIS": {
+   "cusips": [
+    "254687106",
+    "35953D104"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "UBER": {
+   "cusips": [
+    "051774107",
+    "G4124C109"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "BX": {
+   "cusips": [
+    "05280R100",
+    "09260D107"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "PANW": {
+   "cusips": [
+    "697435105"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "FTNT": {
+   "cusips": [
+    "34959E109"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "HCA": {
+   "cusips": [
+    "40412C101"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "HOOD": {
+   "cusips": [
+    "770701100",
+    "770920106"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "WM": {
+   "cusips": [
+    "94106L109"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "COIN": {
+   "cusips": [
+    "19260Q107"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "DDOG": {
+   "cusips": [
+    "23804L103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "CPRT": {
+   "cusips": [
+    "217204106"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "SOFI": {
+   "cusips": [
+    "83406F102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "RGTI": {
+   "cusips": [
+    "76655K103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "BBAI": {
+   "cusips": [
+    "08975B109"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "AEM": {
+   "cusips": [
+    "68634K106",
+    "714266103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "GFI": {
+   "cusips": [
+    "04341Y105",
+    "S31755101"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MSTR": {
+   "cusips": [
+    "594972408"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MARA": {
+   "cusips": [
+    "565788106"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "DSGX": {
+   "cusips": [
+    "249906108"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MA": {
+   "cusips": [
+    "57636Q104"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MELI": {
+   "cusips": [
+    "58733R102",
+    "587733R102"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "VEEV": {
+   "cusips": [
+    "922475108"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "TTD": {
+   "cusips": [
+    "88339J105"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MSI": {
+   "cusips": [
+    "620076307"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "NLST": {
+   "cusips": [],
+   "tried": "2026-12-06",
+   "source": null
+  },
+  "ICE": {
+   "cusips": [
+    "05759B305",
+    "45866F104"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "ANT": {
+   "cusips": [],
+   "tried": "2026-12-06",
+   "source": null
+  },
+  "LIN": {
+   "cusips": [
+    "G54950103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "MU": {
+   "cusips": [
+    "595112103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "SNDK": {
+   "cusips": [
+    "80004C200"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "JPM": {
+   "cusips": [
+    "31620M106",
+    "737446104",
+    "827048109"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "LLY": {
+   "cusips": [
+    "532457108",
+    "811033109",
+    "89531N100"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "XOM": {
+   "cusips": [
+    "30233Q108",
+    "453038200"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  },
+  "WMT": {
+   "cusips": [
+    "87151X101",
+    "931142103"
+   ],
+   "tried": "2026-12-06",
+   "source": "13G filings"
+  }
+ },
+ "watch": [
+  "AAPL",
+  "ABNB",
+  "AEM",
+  "ALNY",
+  "AMD",
+  "AMZN",
+  "ANT",
+  "ASML",
+  "AVGO",
+  "BABA",
+  "BBAI",
+  "BKNG",
+  "BRK-B",
+  "BX",
+  "COIN",
+  "CPRT",
+  "CRM",
+  "DDOG",
+  "DIS",
+  "DSGX",
+  "FTNT",
+  "GE",
+  "GFI",
+  "GOOG",
+  "HCA",
+  "HOOD",
+  "ICE",
+  "JPM",
+  "LIN",
+  "LLY",
+  "MA",
+  "MARA",
+  "MELI",
+  "META",
+  "MSFT",
+  "MSI",
+  "MSTR",
+  "MU",
+  "NBIS",
+  "NET",
+  "NFLX",
+  "NLST",
+  "NOW",
+  "NVDA",
+  "NVO",
+  "ORCL",
+  "PANW",
+  "PLTR",
+  "QCOM",
+  "RGTI",
+  "SNDK",
+  "SOFI",
+  "SPCX",
+  "SPGI",
+  "TSLA",
+  "TTD",
+  "UBER",
+  "UNH",
+  "V",
+  "VEEV",
+  "WM",
+  "WMT",
+  "XOM"
+ ]
+}
