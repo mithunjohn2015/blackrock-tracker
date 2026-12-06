@@ -80,10 +80,131 @@
        "cik": "1045810"
       }
      ]
+    },
+    {
+     "filed": "2024-11-12",
+     "form": "SC 13G/A",
+     "accession": "0000315066-24-002826",
+     "filers": [
+      {
+       "name": "FMR LLC",
+       "cik": "315066"
+      }
+     ]
+    },
+    {
+     "filed": "2024-07-18",
+     "form": "SC 13G",
+     "accession": "0001045810-24-000230",
+     "filers": [
+      {
+       "name": "NVIDIA CORP",
+       "cik": "1045810"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-021596",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-09",
+     "form": "SC 13G/A",
+     "accession": "0000315066-24-001331",
+     "filers": [
+      {
+       "name": "FMR LLC",
+       "cik": "315066"
+      }
+     ]
+    },
+    {
+     "filed": "2024-01-26",
+     "form": "SC 13G/A",
+     "accession": "0001086364-24-004712",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-016606",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0000315066-23-001987",
+     "filers": [
+      {
+       "name": "FMR LLC",
+       "cik": "315066"
+      }
+     ]
+    },
+    {
+     "filed": "2023-01-31",
+     "form": "SC 13G/A",
+     "accession": "0001306550-23-005055",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-10",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-018217",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-09",
+     "form": "SC 13G/A",
+     "accession": "0000315066-22-001121",
+     "filers": [
+      {
+       "name": "FMR LLC",
+       "cik": "315066"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-01",
+     "form": "SC 13G/A",
+     "accession": "0000834237-22-004392",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
     }
    ],
    "error": null,
-   "total_13dg_since": 7
+   "total_13dg_since": 18
   },
   "TSLA": {
    "cik": "1318605",
@@ -154,10 +275,142 @@
        "cik": "1494730"
       }
      ]
+    },
+    {
+     "filed": "2024-02-14",
+     "form": "SC 13G/A",
+     "accession": "0001193125-24-036110",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-020124",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2024-01-29",
+     "form": "SC 13G/A",
+     "accession": "0001086364-24-005595",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2023-03-13",
+     "form": "SC 13G/A",
+     "accession": "0001193125-23-067846",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-14",
+     "form": "SC 13G/A",
+     "accession": "0001193125-23-039293",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-015159",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-01",
+     "form": "SC 13G/A",
+     "accession": "0001306550-23-006381",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-03-11",
+     "form": "SC 13G/A",
+     "accession": "0000834237-22-009097",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-15",
+     "form": "SC 13G/A",
+     "accession": "0001193125-22-042366",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-14",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-022369",
+     "filers": [
+      {
+       "name": "SUSQUEHANNA SECURITIES, LLC",
+       "cik": "1446580"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-10",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-018700",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-08",
+     "form": "SC 13G",
+     "accession": "0000834237-22-008340",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
     }
    ],
    "error": null,
-   "total_13dg_since": 6
+   "total_13dg_since": 18
   },
   "AAPL": {
    "cik": "320193",
@@ -195,10 +448,98 @@
        "cik": "102909"
       }
      ]
+    },
+    {
+     "filed": "2024-02-14",
+     "form": "SC 13G/A",
+     "accession": "0001193125-24-036431",
+     "filers": [
+      {
+       "name": "BERKSHIRE HATHAWAY INC",
+       "cik": "1067983"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-020009",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-12",
+     "form": "SC 13G/A",
+     "accession": "0001086364-24-006980",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-14",
+     "form": "SC 13G/A",
+     "accession": "0001193125-23-038262",
+     "filers": [
+      {
+       "name": "BERKSHIRE HATHAWAY INC",
+       "cik": "1067983"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-015055",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-07",
+     "form": "SC 13G/A",
+     "accession": "0001306550-23-008266",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-016224",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-01",
+     "form": "SC 13G/A",
+     "accession": "0000834237-22-004076",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
     }
    ],
    "error": null,
-   "total_13dg_since": 3
+   "total_13dg_since": 11
   },
   "MSFT": {
    "cik": "789019",
@@ -225,10 +566,76 @@
        "cik": "102909"
       }
      ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-021466",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001086364-24-006985",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-016476",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2023-01-31",
+     "form": "SC 13G/A",
+     "accession": "0001306550-23-005145",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-10",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-018095",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-08",
+     "form": "SC 13G/A",
+     "accession": "0000834237-22-008433",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
     }
    ],
    "error": null,
-   "total_13dg_since": 2
+   "total_13dg_since": 8
   },
   "AMZN": {
    "cik": "1018724",
@@ -321,17 +728,235 @@
        "cik": "1018724"
       }
      ]
+    },
+    {
+     "filed": "2024-11-08",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-115906",
+     "filers": [
+      {
+       "name": "BEZOS JEFFREY P",
+       "cik": "1043298"
+      }
+     ]
+    },
+    {
+     "filed": "2024-11-07",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-115387",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-13",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-020003",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2024-02-12",
+     "form": "SC 13G/A",
+     "accession": "0001086364-24-006979",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2024-01-30",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-008253",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2024-01-26",
+     "form": "SC 13G/A",
+     "accession": "0001104659-24-007255",
+     "filers": [
+      {
+       "name": "BEZOS JEFFREY P",
+       "cik": "1043298"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-10",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-018528",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-10",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-018512",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-23-015050",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2023-02-06",
+     "form": "SC 13G/A",
+     "accession": "0001306550-23-007893",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2023-01-27",
+     "form": "SC 13G/A",
+     "accession": "0001193125-23-017572",
+     "filers": [
+      {
+       "name": "BEZOS JEFFREY P",
+       "cik": "1043298"
+      }
+     ]
+    },
+    {
+     "filed": "2022-03-11",
+     "form": "SC 13G/A",
+     "accession": "0000834237-22-009174",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-09",
+     "form": "SC 13G/A",
+     "accession": "0001104659-22-016438",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-08",
+     "form": "SC 13G",
+     "accession": "0000834237-22-008379",
+     "filers": [
+      {
+       "name": "BlackRock Inc.",
+       "cik": "1364742"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-02",
+     "form": "SC 13G/A",
+     "accession": "0001193125-22-025753",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-02",
+     "form": "SC 13G",
+     "accession": "0001193125-22-025835",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2022-02-02",
+     "form": "SC 13G",
+     "accession": "0001193125-22-025796",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2022-01-28",
+     "form": "SC 13G/A",
+     "accession": "0001193125-22-021680",
+     "filers": [
+      {
+       "name": "BEZOS JEFFREY P",
+       "cik": "1043298"
+      }
+     ]
     }
    ],
    "error": null,
-   "total_13dg_since": 8
+   "total_13dg_since": 26
   }
  },
  "filers": [
   {
    "cik": "102909",
    "name": "VANGUARD GROUP INC",
+   "filings": 22
+  },
+  {
+   "cik": "1364742",
+   "name": "BlackRock Inc.",
+   "filings": 17
+  },
+  {
+   "cik": "1018724",
+   "name": "AMAZON COM INC",
+   "filings": 12
+  },
+  {
+   "cik": "1494730",
+   "name": "Musk Elon",
    "filings": 7
+  },
+  {
+   "cik": "1045810",
+   "name": "NVIDIA CORP",
+   "filings": 5
   },
   {
    "cik": "2100119",
@@ -339,19 +964,19 @@
    "filings": 5
   },
   {
-   "cik": "1018724",
-   "name": "AMAZON COM INC",
+   "cik": "1043298",
+   "name": "BEZOS JEFFREY P",
    "filings": 5
   },
   {
-   "cik": "1045810",
-   "name": "NVIDIA CORP",
+   "cik": "315066",
+   "name": "FMR LLC",
    "filings": 4
   },
   {
-   "cik": "1494730",
-   "name": "Musk Elon",
-   "filings": 3
+   "cik": "1067983",
+   "name": "BERKSHIRE HATHAWAY INC",
+   "filings": 2
   },
   {
    "cik": "2012383",
@@ -359,12 +984,17 @@
    "filings": 1
   },
   {
-   "cik": "1043298",
-   "name": "BEZOS JEFFREY P",
+   "cik": "1446580",
+   "name": "SUSQUEHANNA SECURITIES, LLC",
    "filings": 1
   }
  ],
  "blackrock_filers": [
+  {
+   "cik": "1364742",
+   "name": "BlackRock Inc.",
+   "filings": 17
+  },
   {
    "cik": "2012383",
    "name": "BlackRock, Inc.",
