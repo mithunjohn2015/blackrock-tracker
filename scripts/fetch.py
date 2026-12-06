@@ -104,8 +104,12 @@ def enrich(f, notes):
     url = f"https://www.sec.gov/Archives/edgar/data/{int(f['cik'])}/{f['accession'].replace('-', '')}/{doc}"
     try:
         d = parse_doc(tracker.http_get(url).decode("utf-8", "replace"))
-    except Exception as e:
-        notes.append(f"{f['accession']}: {e}"); return
+    except Exception as e:  # temporary SEC error: try again on later runs (up to 3 times)
+        notes.append(f"{f['accession']}: {e}")
+        f["err"] = f.get("err", 0) + 1
+        if f["err"] < 3:
+            f["tried"] = False
+        return
     if d["pct"] is None and d["shares"] is None:
         notes.append(f"{f['accession']}: no stake found in {doc}")
     f.update({k: v for k, v in d.items() if v is not None})
