@@ -188,9 +188,11 @@ def fetch_watch(cfg, known, data_dir, errors):
     cache_path = os.path.join(data_dir, "watch_cache.json")
     cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
     added = 0
+    names = {}
     for tick, cik in watch.items():
         try:
             for js in probe.listings(cik, since):
+                names.setdefault(tick, js.get("name"))
                 rec = js.get("filings", {}).get("recent", {})
                 for i, form in enumerate(rec.get("form", [])):
                     up = form.upper()
@@ -216,6 +218,7 @@ def fetch_watch(cfg, known, data_dir, errors):
         except Exception as e:
             errors.append(f"watch {tick}: {e}")
     write_json(cache_path, cache)
+    cfg["_watch_names"] = names
     return added
 
 
@@ -260,7 +263,7 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400)
     write_json(path, out)
     got = sum(1 for f in out if f.get("pct") is not None or f.get("shares") is not None)
     print(f"filings: {new} new, {len(out)} kept, {got} with stake data, {len(notes)} notes")
-    return {"filings": len(out), "watched_added": watched, "with_stake": got, "with_cusip": sum(1 for f in out if f.get("cusip")), "notes": notes[:5]}
+    return {"filings": len(out), "watched_added": watched, "watch_names": cfg.get("_watch_names", {}), "with_stake": got, "with_cusip": sum(1 for f in out if f.get("cusip")), "notes": notes[:5]}
 
 
 def main(data_dir="data"):

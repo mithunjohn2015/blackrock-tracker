@@ -29,7 +29,7 @@ def parse_infotable(text, wanted):
             val = float((tag(b, "value") or "0").replace(",", ""))
         except ValueError:
             continue
-        o = out.setdefault(cusip, {"shares": 0.0, "value": 0.0})
+        o = out.setdefault(cusip, {"shares": 0.0, "value": 0.0, "name": (tag(b, "nameOfIssuer") or "").strip()})
         o["shares"] += sh; o["value"] += val
     return out
 
@@ -54,7 +54,6 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     wanted = {c: t for t, cs in cusips.items() for c in cs}
     for t in watch:
         e = tick.setdefault(t, {"quarters": []}); e["cusips"] = sorted(cusips.get(t, []))
-    done = {q["accession"] for e in tick.values() for q in e["quarters"]} | set(state.get("seen", []))
     seen = set(state.get("seen", []))
     best = {}  # one 13F-HR per quarter: the latest filed
     for cik in cfg.get("f13_cik", ["0001364742", "0002012383"]):
@@ -79,14 +78,16 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
                         best[per] = cand
     new = 0
     for per, c in sorted(best.items()):
-        if c["accession"] in done:
-            continue
+        if all(any(q["period"] == per and q["accession"] == c["accession"] for q in tick[t]["quarters"]) for t in watch):
+            continue  # every watched company already has this quarter from this filing
         try:
-            tot = {}
+            tot, names = {}, {}
             for url in filing_files(c["cik"], c["accession"]):
                 for cu, v in parse_infotable(tracker.http_get(url).decode("utf-8", "replace"), wanted).items():
                     o = tot.setdefault(cu, {"shares": 0.0, "value": 0.0})
                     o["shares"] += v["shares"]; o["value"] += v["value"]
+                    if v.get("name"):
+                        names.setdefault(cu, v["name"])
                 time.sleep(0.2)
         except Exception as e:
             errors.append(f"13F {c['accession']}: {e}"); continue
@@ -98,6 +99,9 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             qs[:] = [q for q in qs if q["period"] != per]
             qs.append(dict(period=per, filed=c["filed"], accession=c["accession"], shares=sh, value=val))
             qs.sort(key=lambda q: q["period"])
+            found = sorted({names[cu] for cu in cs if cu in names})
+            if found:
+                tick[t]["names"] = sorted(set(tick[t].get("names", [])) | set(found))
         seen.add(c["accession"]); new += 1
     state["seen"] = sorted(seen); state["updated"] = date.today().isoformat()
     os.makedirs(data_dir, exist_ok=True)
