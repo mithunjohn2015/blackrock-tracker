@@ -68,6 +68,8 @@ def filing_files(cik, acc):
 def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     path = os.path.join(data_dir, "f13.json")
     state = json.load(open(path)) if os.path.exists(path) else {"tickers": {}}
+    if state.get("v") != 2:  # v2: security IDs are checked against the company name; redo all quarters once
+        state = {"tickers": {}, "v": 2}
     tick = state.setdefault("tickers", {})
     cusips = {t: set(v) for t, v in {**DEFAULT_CUSIPS, **(cfg.get("_cusips") or {}), **(cfg.get("watch_cusip") or {})}.items()}
     for f in filings:  # also learn CUSIPs from the 13G filings we already read
@@ -155,6 +157,11 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             errors.append(f"13F {c['accession']}: {e}"); continue
         mult = 1000 if per < "2023-01-01" else 1  # value was reported in $ thousands before 2023
         for t, cs in cusips.items():
+            first = norm_name(titles.get(t, ""))[:5]
+            good = {cu for cu in cs if cu in names and first and norm_name(names[cu])[:5] == first}
+            if good:  # a learned ID that belongs to some other company must not be counted
+                cs = good
+                cusips[t] = good
             sh = sum(tot.get(cu, {}).get("shares", 0) for cu in cs)
             val = sum(tot.get(cu, {}).get("value", 0) for cu in cs) * mult
             qs = tick[t]["quarters"]
@@ -165,6 +172,8 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             if found:
                 tick[t]["names"] = sorted(set(tick[t].get("names", [])) | set(found))
         seen.add(c["accession"]); new += 1
+    for t in watch:
+        tick[t]["cusips"] = sorted(cusips.get(t, []))
     state["seen"] = sorted(seen); state["updated"] = date.today().isoformat()
     os.makedirs(data_dir, exist_ok=True)
     json.dump(state, open(path, "w"), separators=(",", ":"))

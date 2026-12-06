@@ -35,7 +35,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v14</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v15</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -231,8 +231,9 @@ function barPath(x,y0,y1,w,r){x=+x;y0=+y0;y1=+y1;w=+w;const up=y1<y0,h=Math.abs(
  return up?`M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}V${y0}Z`:`M${x},${y0}V${y1-r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1-r}V${y0}Z`}
 function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<p class="mut">Need at least two quarters to draw a chart.</p>';
  const W=360,L=46,R=14,n=s.length,slot=(W-L-R)/n,X=i=>L+slot*(i+.5);
- const xl=[...new Set([0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1])];
- const xLabels=(H,B)=>xl.map((i,k)=>`<text x="${X(i)}" y="${H-B+14}" text-anchor="${k===0?'start':i===n-1?'end':'middle'}" class="ax">${qShort(s[i].p)}</text>`).join('');
+ const step=n>12?3:n>6?2:1,xl=s.map((_,i)=>i).filter(i=>(n-1-i)%step===0);
+ const vgrid=(y1,y2)=>s.map((_,i)=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${y1}" y2="${y2}" stroke="var(--line)" stroke-width="1"${xl.includes(i)?'':' opacity=".5"'}/>`).join('');
+ const xLabels=(H,B)=>xl.map((i,k)=>`<text x="${X(i)}" y="${H-B+14}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="ax">${qShort(s[i].p)}</text>`).join('');
  /* panel 1: shares held (line) */
  const H1=176,T1=14,B1=22,vals=s.map(x=>x.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad,tk=niceTicks(lo,hi,4);
  const Y=v=>T1+(H1-T1-B1)*(1-(v-lo)/(hi-lo)),pts=s.map((x,i)=>[X(i),Y(x.adj)]);
@@ -240,6 +241,7 @@ function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<
  const splits=s.map((x,i)=>x.split?`<line x1="${(X(i)-slot/2).toFixed(1)}" x2="${(X(i)-slot/2).toFixed(1)}" y1="${T1}" y2="${yb}" stroke="var(--mut)" stroke-width="1" opacity=".55"/><text x="${(X(i)-slot/2+3).toFixed(1)}" y="${T1+9}" class="ax">${x.split>=1?x.split+':1':'1:'+Math.round(1/x.split)} split</text>`:'').join('');
  const svg1=`<svg viewBox="0 0 ${W} ${H1}" class="ch-svg" data-p="1" tabindex="0" role="img" aria-label="${esc(t)} shares held by BlackRock, ${qShort(s[0].p)} to ${qShort(s[n-1].p)}: from ${cmp(s[0].adj)} to ${cmp(s[n-1].adj)} (split-adjusted)">
   ${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" class="ax">${cmp(v)}</text>`).join('')}
+  ${vgrid(T1,yb)}
   ${splits}
   <path d="${line}L${pts[n-1][0].toFixed(1)},${yb}L${pts[0][0].toFixed(1)},${yb}Z" fill="var(--c-line)" opacity=".10"/>
   <path d="${line}" fill="none" stroke="var(--c-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -255,6 +257,7 @@ function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<
  const bars=s.map((x,i)=>{if(x.pct==null)return '';const y1=y0-x.pct*sc,up=x.pct>=0;
   return `<path class="bar" data-i="${i}" d="${barPath((X(i)-bw/2).toFixed(1),y0,y1.toFixed(1),bw,4)}" fill="${up?'var(--c-up)':'var(--c-down)'}"/>`+(lab.has(i)?`<text x="${X(i).toFixed(1)}" y="${(up?y1-5:y1+13).toFixed(1)}" text-anchor="middle" class="lb">${fpct(x.pct)}</text>`:'')}).join('');
  const svg2=`<svg viewBox="0 0 ${W} ${H2}" class="ch-svg" data-p="2" tabindex="0" role="img" aria-label="${esc(t)} quarter-over-quarter change in BlackRock shares">
+  ${vgrid(T2,H2-B2)}
   <line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--mut)" stroke-width="1" opacity=".6"/>
   <text x="${L-6}" y="${(y0+3.5).toFixed(1)}" text-anchor="end" class="ax">0%</text>
   <text x="${L-6}" y="${(y0-m*sc+3.5).toFixed(1)}" text-anchor="end" class="ax">+${m<10?m.toFixed(1):Math.round(m)}%</text>
