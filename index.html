@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BlackRock Tracker</title>
+<meta name="theme-color" content="#1f4fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BR Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#6b7280;--line:#e5e7eb;--buy:#0a7d4f;--sell:#c0392b;--acc:#1f4fd8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#e8eaee;--mut:#9aa1ad;--line:#2a2e37;--buy:#3ecf8e;--sell:#ff6b5e;--acc:#7aa2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px 40px;max-width:720px;margin:auto}
+h1{font-size:19px;margin:6px 0 10px}h2{font-size:15px;margin:0 0 8px}
+nav{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+nav button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:14px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:13px}label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea,button.btn{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+button.btn{background:var(--acc);color:#fff;border:0;margin-top:8px}button.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.tk{font-weight:700}.nm{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48vw}
+.r{text-align:right;white-space:nowrap}.BUY,.NEW{color:var(--buy)}.SELL,.EXITED{color:var(--sell)}
+.tag{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:6px}
+a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid var(--line)}.links a:first-child{border-top:0}
+.sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:17px}
+.hide{display:none}.msg{margin-top:8px;font-size:13px}
+</style></head><body>
+<h1>BlackRock Tracker</h1>
+<nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
+
+<section id="diff">
+ <div class="card">
+  <label>ETF</label><select id="dEtf"></select>
+  <div class="row"><div><label>From</label><select id="dFrom"></select></div><div><label>To</label><select id="dTo"></select></div></div>
+  <div class="row"><div><label>Sort by</label><select id="dSort"><option value="value">$ change</option><option value="pct">% change</option><option value="delta">Shares change</option></select></div>
+  <div><label>Min $ move (alert)</label><select id="dMin"><option value="0">Any</option><option value="1e6">$1M+</option><option value="1e7">$10M+</option><option value="1e8">$100M+</option><option value="1e9">$1B+</option></select></div></div>
+  <div class="row"><div><label>Show</label><select id="dFilt"><option value="">All</option><option>BUY</option><option>SELL</option><option>NEW</option><option>EXITED</option></select></div><div></div></div>
+  <label>Search ticker / name</label><input id="dQ" placeholder="e.g. NVDA" autocapitalize="characters">
+ </div>
+ <div id="dOut"></div>
+</section>
+
+<section id="imp" class="hide">
+ <div class="card">
+  <h2>Add a daily holdings snapshot</h2>
+  <p class="mut">On the iShares fund page tap <b>Download holdings</b> (CSV, opens in browser/Files), then pick it here. Do this daily; changes appear once you have two dates. Several files at once is fine.</p>
+  <label>ETF ticker (auto-read from filename if blank)</label><input id="iTick" placeholder="IVV" autocapitalize="characters">
+  <label>CSV file(s)</label><input id="iFile" type="file" accept=".csv,text/csv,text/plain" multiple>
+  <label>…or paste CSV text</label><textarea id="iPaste" rows="4"></textarea>
+  <button class="btn" id="iGo">Import</button><div class="msg" id="iMsg"></div>
+ </div>
+ <div class="card"><h2>Stored snapshots</h2><div id="iList" class="mut"></div></div>
+</section>
+
+<section id="f13" class="hide">
+ <div class="card">
+  <h2>Quarterly 13F: what BlackRock bought/sold</h2>
+  <p class="mut">On EDGAR open two BlackRock 13F-HR filings (see Links tab), open each filing's <b>information table</b> XML file, save it, and load the older and newer one here. Compares by CUSIP.</p>
+  <label>Older quarter (XML)</label><input id="fOld" type="file" accept=".xml,text/xml">
+  <label>Newer quarter (XML)</label><input id="fNew" type="file" accept=".xml,text/xml">
+  <div class="row"><div><label>Sort by</label><select id="fSort"><option value="value">$ change</option><option value="pct">% change</option><option value="delta">Shares change</option></select></div>
+  <div><label>Min $ move</label><select id="fMin"><option value="0">Any</option><option value="1e7">$10M+</option><option value="1e8">$100M+</option><option value="1e9">$1B+</option></select></div></div>
+  <button class="btn" id="fGo">Compare</button><div class="msg" id="fMsg"></div>
+ </div>
+ <div id="fOut"></div>
+</section>
+
+<section id="src" class="hide">
+ <div class="card links">
+  <h2>Faster signals (open in browser)</h2>
+  <p class="mut">Live loading from SEC/iShares isn't possible inside a web page (those sites block it), so these open the official pages.</p>
+  <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001364742&type=SC+13G&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC: BlackRock 13G filings (CIK 1364742)</a>
+  <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001364742&type=SC+13D&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC: BlackRock 13D filings</a>
+  <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0002012383&type=SCHEDULE+13G&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC: BlackRock, Inc. (new entity, CIK 2012383) 13G</a>
+  <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001364742&type=13F-HR&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC: BlackRock quarterly 13F-HR</a>
+  <a href="https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf" target="_blank" rel="noopener">iShares IVV page (holdings + flows)</a>
+  <a href="https://www.ishares.com/us/products/239710/ishares-russell-2000-etf" target="_blank" rel="noopener">iShares IWM page</a>
+  <a href="https://www.blackrock.com/corporate/newsroom/press-releases" target="_blank" rel="noopener">BlackRock newsroom (deals, M&amp;A)</a>
+ </div>
+ <div class="card mut">Tip: 13G/13D filings tell you which company BlackRock crossed 5% in (subject company is in the filing header). Index-ETF share changes mostly reflect investor creations/redemptions; active ETFs (BINC, DYNF) reflect real manager decisions.</div>
+</section>
+
+<section id="bak" class="hide">
+ <div class="card">
+  <h2>Backup / move to another device</h2>
+  <p class="mut">Browser storage can be cleared, and this page can't keep files. Copy your data and save it in Notes; paste it back to restore.</p>
+  <button class="btn" id="bCopy">Copy all data</button><button class="btn sec" id="bShow">Show data in box</button>
+  <label>Data</label><textarea id="bBox" rows="5"></textarea>
+  <button class="btn sec" id="bLoad">Restore from box</button>
+  <button class="btn sec" id="bClear">Delete all data</button><div class="msg" id="bMsg"></div>
+ </div>
+</section>
+
+<script>
+const KEY='brt.v1'; let mem={}; // {ETF:{date:[[ticker,name,shares,mv],...]}}
+const $=s=>document.querySelector(s);
+function load(){try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){mem={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem));return true}catch(e){return false}}
+function csvRows(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);out.push(row)}return out}
+const num=s=>{s=(s||'').replace(/,/g,'').trim();if(!s||s=='-')return null;const n=Number(s);return isNaN(n)?null:n};
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseIshares(text){
+ const rows=csvRows(text.replace(/^﻿/,''));let asOf=null,h=-1;
+ for(let i=0;i<rows.length&&i<20;i++){if(/fund holdings as of/i.test(rows[i][0]||'')){
+   const m=(rows[i][1]||'').match(/([A-Za-z]{3})\w*\s+(\d{1,2}),?\s+(\d{4})/);
+   if(m){asOf=`${m[3]}-${String(MON.indexOf(m[1].toLowerCase())+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}}
+  if(h<0&&(rows[i][0]||'').trim()=='Ticker')h=i}
+ if(!asOf||h<0)throw new Error('Not an iShares holdings CSV (no as-of date / header row)');
+ const hd=rows[h].map(x=>x.trim()),ix=n=>hd.indexOf(n);
+ const iT=ix('Ticker'),iN=ix('Name'),iQ=ix('Quantity'),iM=ix('Market Value');
+ if(iQ<0)throw new Error('No Quantity column');
+ const out=[];for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r[iT]||r.length<iQ)continue;
+  const q=num(r[iQ]);if(q==null)continue;out.push([r[iT].trim(),(r[iN]||'').trim(),q,iM>=0?num(r[iM]):null])}
+ return {asOf,rows:out}}
+function guessEtf(name,text){const m=(name||'').match(/([A-Za-z]{2,5})[_\- .]/);if(m)return m[1].toUpperCase();
+ const t=text.split(/\r?\n/)[0]||'';return t.replace(/[^A-Za-z ]/g,'').split(' ').pop().toUpperCase()}
+function addSnap(etf,text,fname){const p=parseIshares(text);mem[etf]=mem[etf]||{};mem[etf][p.asOf]=p.rows;return `${etf} ${p.asOf}: ${p.rows.length} holdings`}
+$('#iGo').onclick=async()=>{const msgs=[];const tk=$('#iTick').value.trim().toUpperCase();
+ try{for(const f of $('#iFile').files){const t=await f.text();msgs.push('✓ '+addSnap(tk||guessEtf(f.name,t),t,f.name))}
+  const pt=$('#iPaste').value.trim();if(pt){if(!tk)throw new Error('Enter the ETF ticker for pasted text');msgs.push('✓ '+addSnap(tk,pt))}
+  if(!msgs.length)throw new Error('Choose a file or paste text first');
+  if(!save())msgs.push('⚠ Could not save to browser storage (private mode?). Data lasts only until you close this page — use Backup.')
+ }catch(e){msgs.push('✗ '+e.message)}
+ $('#iMsg').innerHTML=msgs.join('<br>');$('#iFile').value='';$('#iPaste').value='';refresh()};
+function refresh(){
+ const etfs=Object.keys(mem).sort();
+ $('#iList').innerHTML=etfs.length?etfs.map(e=>`<b>${e}</b>: ${Object.keys(mem[e]).sort().join(', ')}`).join('<br>'):'None yet.';
+ const cur=$('#dEtf').value;$('#dEtf').innerHTML=etfs.map(e=>`<option>${e}</option>`).join('')||'<option value="">(none)</option>';
+ if(etfs.includes(cur))$('#dEtf').value=cur;dates();}
+function dates(){const e=$('#dEtf').value,ds=e&&mem[e]?Object.keys(mem[e]).sort():[];
+ const o=ds.map(d=>`<option>${d}</option>`).join('');$('#dFrom').innerHTML=o;$('#dTo').innerHTML=o;
+ if(ds.length>1){$('#dFrom').value=ds[ds.length-2];$('#dTo').value=ds[ds.length-1]}render()}
+const fmt=n=>Math.round(n).toLocaleString();
+const money=v=>v==null?'n/a':(v<0?'−':'+')+'$'+(Math.abs(v)>=1e9?(Math.abs(v)/1e9).toFixed(2)+'B':Math.abs(v)>=1e6?(Math.abs(v)/1e6).toFixed(1)+'M':fmt(Math.abs(v)));
+function diff(a,b){const A=new Map(a.map(r=>[r[0]+'|'+r[1],r])),B=new Map(b.map(r=>[r[0]+'|'+r[1],r])),out=[];
+ for(const k of new Set([...A.keys(),...B.keys()])){const o=A.get(k),n=B.get(k),os=o?o[2]:0,ns=n?n[2]:0,d=ns-os;if(!d)continue;
+  let px=n&&n[3]&&ns?n[3]/ns:(o&&o[3]&&os?o[3]/os:null);const r=n||o;
+  out.push({t:r[0],name:r[1],st:!o?'NEW':!n?'EXITED':d>0?'BUY':'SELL',os,ns,delta:d,pct:os?d/os*100:null,value:px==null?null:d*px})}
+ return out}
+function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo').value,out=$('#dOut');
+ if(!e||!mem[e]){out.innerHTML='<div class="card mut">No data yet. Go to <b>Import</b> and add an iShares holdings CSV. Add another on a different day to see changes.</div>';return}
+ if(Object.keys(mem[e]).length<2){out.innerHTML='<div class="card mut">Only one snapshot stored. Import another date to compare.</div>';return}
+ if(f>=t){out.innerHTML='<div class="card mut">Pick a From date earlier than To.</div>';return}
+ let d=diff(mem[e][f],mem[e][t]);const all=d;
+ const flt=$('#dFilt').value,q=$('#dQ').value.trim().toLowerCase(),s=$('#dSort').value;
+ if(flt)d=d.filter(x=>x.st==flt);const mn=Number($('#dMin').value);if(mn)d=d.filter(x=>Math.abs(x.value||0)>=mn);if(q)d=d.filter(x=>x.t.toLowerCase().includes(q)||x.name.toLowerCase().includes(q));
+ d.sort((x,y)=>Math.abs(y[s]??0)-Math.abs(x[s]??0));
+ const c=k=>all.filter(x=>x.st==k).length,net=all.reduce((a,x)=>a+(x.value||0),0);
+ out.innerHTML=`<div class="card"><div class="sum"><div><b class="BUY">${c('BUY')+c('NEW')}</b>buys</div><div><b class="SELL">${c('SELL')+c('EXITED')}</b>sells</div><div><b>${money(net)}</b>net</div></div>
+ <div class="mut">${e}: ${f} → ${t} · showing ${Math.min(d.length,200)} of ${d.length}</div>`+
+ d.slice(0,200).map(x=>`<div class="item"><div><span class="tk">${x.t}</span><span class="tag ${x.st}">${x.st}</span><div class="nm">${x.name.replace(/</g,'&lt;')}</div></div>
+ <div class="r ${x.delta>0?'BUY':'SELL'}"><b>${x.delta>0?'+':'−'}${fmt(Math.abs(x.delta))} sh</b><div class="mut">${x.pct==null?'new':(x.pct>0?'+':'')+x.pct.toFixed(2)+'%'} · ${money(x.value)}</div></div></div>`).join('')+'</div>'}
+['dEtf'].forEach(i=>$('#'+i).onchange=dates);['dFrom','dTo','dSort','dFilt','dMin'].forEach(i=>$('#'+i).onchange=render);$('#dQ').oninput=render;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
+ ['diff','imp','f13','src','bak'].forEach(s=>$('#'+s).classList.toggle('hide',s!=b.dataset.t))});
+function parse13F(xml){const d=new DOMParser().parseFromString(xml,'text/xml');
+ if(d.getElementsByTagName('parsererror').length)throw new Error('Not valid XML');
+ const g=(el,n)=>{const x=[...el.getElementsByTagName('*')].find(e=>e.localName==n);return x?x.textContent.trim():''};
+ const tabs=[...d.getElementsByTagName('*')].filter(e=>e.localName=='infoTable');
+ if(!tabs.length)throw new Error('No infoTable entries - use the information table XML, not the cover page');
+ const m=new Map();for(const t of tabs){const k=g(t,'cusip')+(g(t,'putCall')?'-'+g(t,'putCall'):'');
+  const sh=num(g(t,'sshPrnamt'))||0,v=num(g(t,'value'))||0,e=m.get(k);
+  if(e){e[2]+=sh;e[3]+=v}else m.set(k,[k,g(t,'nameOfIssuer'),sh,v])}
+ return [...m.values()]}
+$('#fGo').onclick=async()=>{const o=$('#fOld').files[0],n=$('#fNew').files[0],msg=$('#fMsg');
+ try{if(!o||!n)throw new Error('Choose both files');const A=parse13F(await o.text()),B=parse13F(await n.text());
+  let d=diff(A,B);const all=d,mn=Number($('#fMin').value),s=$('#fSort').value;
+  if(mn)d=d.filter(x=>Math.abs(x.value||0)>=mn);d.sort((x,y)=>Math.abs(y[s]??0)-Math.abs(x[s]??0));
+  const c=k=>all.filter(x=>x.st==k).length;msg.textContent=`${A.length} → ${B.length} positions`;
+  $('#fOut').innerHTML=`<div class="card"><div class="sum"><div><b class="BUY">${c('BUY')}</b>increased</div><div><b class="BUY">${c('NEW')}</b>new</div><div><b class="SELL">${c('SELL')}</b>reduced</div><div><b class="SELL">${c('EXITED')}</b>exited</div></div>
+  <div class="mut">Showing ${Math.min(d.length,200)} of ${d.length}. $ is approximate (change in shares × latest reported price).</div>`+
+  d.slice(0,200).map(x=>`<div class="item"><div><span class="tk">${x.name.replace(/</g,'&lt;')}</span><span class="tag ${x.st}">${x.st}</span><div class="nm">CUSIP ${x.t}</div></div>
+  <div class="r ${x.delta>0?'BUY':'SELL'}"><b>${x.delta>0?'+':'−'}${fmt(Math.abs(x.delta))} sh</b><div class="mut">${x.pct==null?'new':(x.pct>0?'+':'')+x.pct.toFixed(2)+'%'} · ${money(x.value)}</div></div></div>`).join('')+'</div>'
+ }catch(e){msg.textContent='✗ '+e.message}};
+$('#bShow').onclick=()=>{$('#bBox').value=JSON.stringify(mem)};
+$('#bCopy').onclick=async()=>{const s=JSON.stringify(mem);$('#bBox').value=s;try{await navigator.clipboard.writeText(s);$('#bMsg').textContent='Copied.'}catch(e){$('#bBox').select();$('#bMsg').textContent='Copy blocked — long-press the box and copy manually.'}};
+$('#bLoad').onclick=()=>{try{const o=JSON.parse($('#bBox').value);for(const e in o)mem[e]=Object.assign(mem[e]||{},o[e]);save();refresh();$('#bMsg').textContent='Restored.'}catch(e){$('#bMsg').textContent='Invalid data.'}};
+$('#bClear').onclick=()=>{if($('#bClear').dataset.arm){mem={};save();refresh();$('#bClear').textContent='Delete all data';delete $('#bClear').dataset.arm}else{$('#bClear').dataset.arm=1;$('#bClear').textContent='Tap again to confirm delete'}};
+load();refresh();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
