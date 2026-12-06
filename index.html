@@ -30,7 +30,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:15px;white-space:nowrap}
 .hide{display:none}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v7</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v8</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -209,7 +209,7 @@ async function loadRemote(){const j=async u=>{try{const r=await fetch(u);return 
 const ageDays=d=>Math.floor((Date.now()-new Date(d+'T12:00:00'))/864e5);
 let onlyUp=false;
 const stakeTxt=f=>f.shares!=null||f.pct!=null?`${f.shares!=null?fmt(f.shares)+' shares':''}${f.shares!=null&&f.pct!=null?' · ':''}${f.pct!=null?f.pct+'%':''}`:'stake not read';
-const dirTxt=f=>f.dir==='up'?`<span class="tag BUY">▲ INCREASED</span>`:f.dir==='down'?`<span class="tag SELL">▼ REDUCED</span>`:f.dir==='first'?`<span class="tag" style="color:var(--mut)">FIRST SEEN</span>`:'';
+const dirTxt=f=>f.dir==='up'?`<span class="tag BUY">${f.new?'▲ NEW STAKE':'▲ INCREASED'}</span>`:f.dir==='exit'?`<span class="tag SELL">▼ EXITED (below 5%)</span>`:f.dir==='etf'?`<span class="tag" style="color:var(--mut)">BLACKROCK FUND</span>`:f.dir==='down'?`<span class="tag SELL">▼ REDUCED</span>`:f.dir==='first'?`<span class="tag" style="color:var(--mut)">FIRST SEEN</span>`:'';
 const prevTxt=f=>f.prev_pct!=null||f.prev_shares!=null?` · was ${f.prev_shares!=null?fmt(f.prev_shares)+' sh':''}${f.prev_shares!=null&&f.prev_pct!=null?' / ':''}${f.prev_pct!=null?f.prev_pct+'%':''}`:'';
 function filingRow(f){return `<a href="${f.url}" target="_blank" rel="noopener" style="${f.dir==='up'?'border-left:4px solid var(--buy);padding-left:8px;background:rgba(10,125,79,.08)':''}"><b>${(f.subject||'Unknown company').replace(/</g,'&lt;')}</b>${dirTxt(f)}<br><span>${stakeTxt(f)}${prevTxt(f)}</span><br><span class="mut">${f.form} · filed ${f.filed}</span></a>`}
 function renderFilings(){const el=$('#autoF');if(!el)return;
