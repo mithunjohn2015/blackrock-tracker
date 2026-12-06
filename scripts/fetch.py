@@ -16,8 +16,10 @@ def write_json(path, obj):
 
 def fetch_etfs(cfg, data_dir, errors):
     for etf, url in cfg["etfs"].items():
+        text = ""
         try:
-            as_of, rows = tracker.parse_ishares_csv(tracker.http_get(url).decode("utf-8", "replace"))
+            text = tracker.http_get(url).decode("utf-8", "replace")
+            as_of, rows = tracker.parse_ishares_csv(text)
             if not rows:
                 raise ValueError("no rows parsed")
             path = os.path.join(data_dir, etf, f"{as_of}.json")
@@ -27,7 +29,9 @@ def fetch_etfs(cfg, data_dir, errors):
             else:
                 print(f"{etf}: {as_of} already stored")
         except Exception as e:
-            errors.append(f"{etf}: {e}"); print(f"{etf}: FAILED {e}", file=sys.stderr)
+            snip = " ".join(text.split())[:160]
+            msg = f"{etf}: {e}" + (f" | got {len(text)} chars starting: {snip}" if text else "")
+            errors.append(msg); print(msg, file=sys.stderr)
 
 
 def build_index(data_dir):
