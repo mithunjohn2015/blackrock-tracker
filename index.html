@@ -54,6 +54,12 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
   <label>…or paste CSV text</label><textarea id="iPaste" rows="4"></textarea>
   <button class="btn" id="iGo">Import</button><div class="msg" id="iMsg"></div>
  </div>
+ <div class="card"><h2>Refresh from iShares</h2>
+  <p class="mut">Downloads the latest holdings file for each fund straight from iShares in this app (nothing goes through any server of mine).</p>
+  <label>Funds (TICKER:portfolioId, comma separated)</label><input id="aFunds" autocapitalize="characters">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="aAuto" style="width:auto"> Refresh automatically when I open the app (once every few hours)</label>
+  <button class="btn" id="aGo">Refresh now</button><div class="msg" id="aMsg"></div><div class="links" id="aLinks"></div>
+ </div>
  <div class="card"><h2>Stored snapshots</h2><div id="iList" class="mut"></div></div>
 </section>
 
@@ -145,6 +151,26 @@ const NAMES={'core s&p 500':'IVV','russell 2000':'IWM','core s&p mid-cap':'IJH',
 function guessEtf(name,text){const f=(name||'').match(/^([A-Za-z]{2,5})[_\-.]/);if(f&&!/^ishares$/i.test(f[1]))return f[1].toUpperCase();
  const head=(isXml(text)?(xmlSheets(text).Holdings||[]).slice(0,3).map(r=>r.join(' ')).join(' '):text.slice(0,400)).toLowerCase();
  for(const k in NAMES)if(head.includes(k))return NAMES[k];return ''}
+const DEF_FUNDS='IVV:239726, IWM:239710';
+const fundsOf=()=>{let t=DEF_FUNDS;try{t=localStorage.getItem('brt.funds')||DEF_FUNDS}catch(e){}
+ return t.split(',').map(x=>x.trim().split(':')).filter(a=>a[0]&&/^\d+$/.test((a[1]||'').trim())).map(a=>[a[0].trim().toUpperCase(),a[1].trim()])};
+const fundUrl=id=>`https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=${id}&component=fundDownload&userType=individual`;
+async function refreshAll(silent){const msg=$('#aMsg'),links=$('#aLinks'),out=[],blocked=[];
+ if(!silent)msg.textContent='Downloading…';
+ for(const [etf,id] of fundsOf()){
+  try{const r=await fetch(fundUrl(id),{credentials:'omit'});if(!r.ok)throw new Error('HTTP '+r.status);
+   const t=await r.text();out.push('✓ '+addSnap(etf,t,etf))}
+  catch(e){if(e instanceof TypeError){blocked.push([etf,id]);out.push('✗ '+etf+': the browser was not allowed to read the download')}
+   else out.push('✗ '+etf+': '+e.message)}}
+ try{localStorage.setItem('brt.lastAuto',String(Date.now()))}catch(e){}
+ saveFlows();save();flowsRender();refresh();
+ msg.innerHTML=out.join('<br>');
+ links.innerHTML=blocked.length?'<p class="mut">Open the download link, save the file, then pick it under “iShares CSV or .xls file(s)” above:</p>'+blocked.map(([e,id])=>`<a href="${fundUrl(id)}" target="_blank" rel="noopener">Download ${e} file</a>`).join(''):''}
+$('#aGo').onclick=()=>{try{localStorage.setItem('brt.funds',$('#aFunds').value)}catch(e){}refreshAll(false)};
+$('#aAuto').onchange=()=>{try{localStorage.setItem('brt.auto',$('#aAuto').checked?'1':'0')}catch(e){}};
+function initAuto(){let f=DEF_FUNDS,a='1',last=0;try{f=localStorage.getItem('brt.funds')||DEF_FUNDS;a=localStorage.getItem('brt.auto')??'1';last=Number(localStorage.getItem('brt.lastAuto')||0)}catch(e){}
+ $('#aFunds').value=f;$('#aAuto').checked=a==='1';
+ if(a==='1'&&Date.now()-last>4*3600e3&&navigator.onLine)refreshAll(true)}
 let flows={};
 function loadFlows(){try{flows=JSON.parse(localStorage.getItem('brt.flows.v1')||'{}')}catch(e){flows={}}}
 function saveFlows(){try{localStorage.setItem('brt.flows.v1',JSON.stringify(flows));return true}catch(e){return false}}
@@ -237,6 +263,6 @@ $('#bShow').onclick=()=>{$('#bBox').value=JSON.stringify(mem)};
 $('#bCopy').onclick=async()=>{const s=JSON.stringify(mem);$('#bBox').value=s;try{await navigator.clipboard.writeText(s);$('#bMsg').textContent='Copied.'}catch(e){$('#bBox').select();$('#bMsg').textContent='Copy blocked — long-press the box and copy manually.'}};
 $('#bLoad').onclick=()=>{try{const o=JSON.parse($('#bBox').value);for(const e in o)mem[e]=Object.assign(mem[e]||{},o[e]);save();refresh();$('#bMsg').textContent='Restored.'}catch(e){$('#bMsg').textContent='Invalid data.'}};
 $('#bClear').onclick=()=>{if($('#bClear').dataset.arm){mem={};save();refresh();$('#bClear').textContent='Delete all data';delete $('#bClear').dataset.arm}else{$('#bClear').dataset.arm=1;$('#bClear').textContent='Tap again to confirm delete'}};
-load();loadFlows();refresh();flowsRender();loadRemote();
+load();loadFlows();refresh();flowsRender();loadRemote();initAuto();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>

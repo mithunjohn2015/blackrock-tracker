@@ -1,8 +1,17 @@
 {
-  "etfs": {
-    "IVV": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/1467271812596.ajax?fileType=csv&fileName=IVV_holdings&dataType=fund",
-    "IWM": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund"
-  },
-  "cik": ["0001364742", "0002012383"],
-  "forms": ["SC 13G", "SC 13G/A", "SC 13D", "SC 13D/A", "SCHEDULE 13G", "SCHEDULE 13G/A", "SCHEDULE 13D", "SCHEDULE 13D/A"]
+  "etfs": {},
+  "cik": [
+    "0001364742",
+    "0002012383"
+  ],
+  "forms": [
+    "SC 13G",
+    "SC 13G/A",
+    "SC 13D",
+    "SC 13D/A",
+    "SCHEDULE 13G",
+    "SCHEDULE 13G/A",
+    "SCHEDULE 13D",
+    "SCHEDULE 13D/A"
+  ]
 }
