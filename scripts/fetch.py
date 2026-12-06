@@ -98,7 +98,7 @@ def enrich(f, notes):
     f["tried"] = True
     doc = re.sub(r"^xsl[^/]*/", "", f.get("doc") or "")  # raw XML instead of the rendered page
     if not doc:
-        return
+        notes.append(f"{f['accession']}: no document name"); return
     url = f"https://www.sec.gov/Archives/edgar/data/{int(f['cik'])}/{f['accession'].replace('-', '')}/{doc}"
     try:
         d = parse_doc(tracker.http_get(url).decode("utf-8", "replace"))
@@ -133,7 +133,7 @@ def add_direction(filings):
         last[k] = f
 
 
-def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=80):
+def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=150):
     path = os.path.join(data_dir, "filings.json")
     known = {f["accession"]: f for f in (json.load(open(path)) if os.path.exists(path) else [])}
     since = (date.today() - timedelta(days=days)).isoformat()
@@ -143,7 +143,14 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=80):
         try:
             js = json.loads(tracker.http_get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
             for f in tracker.parse_submissions(js, forms, since):
-                if f["accession"] in known or new >= max_new:
+                k = known.get(f["accession"])
+                if k is not None:  # saved by an older version without its document name: fill in and retry
+                    if not k.get("doc") and f.get("doc"):
+                        k["doc"] = f["doc"]
+                        if k.get("pct") is None and k.get("shares") is None:
+                            k["tried"] = False
+                    continue
+                if new >= max_new:
                     continue
                 f["subject"] = tracker.fetch_subject(f); new += 1; time.sleep(0.2)
                 known[f["accession"]] = f
