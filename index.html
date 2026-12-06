@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#6b7280;--line:#e5e7eb;--buy:#0a7d4f;--sell:#c0392b;--acc:#1f4fd8}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#e8eaee;--mut:#9aa1ad;--line:#2a2e37;--buy:#3ecf8e;--sell:#ff6b5e;--acc:#7aa2ff}}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#6b7280;--line:#e5e7eb;--buy:#0a7d4f;--sell:#c0392b;--acc:#1f4fd8;--c-line:#257de0;--c-up:#257de0;--c-down:#ec4647}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#e8eaee;--mut:#9aa1ad;--line:#2a2e37;--buy:#3ecf8e;--sell:#ff6b5e;--acc:#7aa2ff;--c-line:#338ced;--c-up:#338ced;--c-down:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px 40px;max-width:720px;margin:auto}
 h1{font-size:19px;margin:6px 0 10px}h2{font-size:15px;margin:0 0 8px}
 nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
@@ -28,9 +28,14 @@ button.btn{background:var(--acc);color:#fff;border:0;margin-top:8px}button.btn.s
 .tag{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:6px}
 a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid var(--line)}.links a:first-child{border-top:0}
 .sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:15px;white-space:nowrap}
-.hide{display:none}.msg{margin-top:8px;font-size:13px}
+.hide{display:none}
+.ch-svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible;outline-offset:2px}.ch-svg .ax{font-size:10px;fill:var(--mut)}.ch-svg .lb{font-size:11px;font-weight:600;fill:var(--ink)}
+.ch-head{font-size:16px}.ch-read{min-height:20px;margin:4px 0 6px;font-size:14px}.ch-sub{font-size:12px;color:var(--mut);margin:8px 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}.key i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v13</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v14</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -208,16 +213,94 @@ async function getSnap(e,d){if(mem[e]&&mem[e][d])return mem[e][d];const k=e+'|'+
 async function loadRemote(){const j=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
  remote=(await j('data/index.json'))||{};f13data=await j('data/f13.json');renderF13Auto();filingsData=(await j('data/filings.json'))||[];status=await j('data/status.json');refresh();renderFilings()}
 const ageDays=d=>Math.floor((Date.now()-new Date(d+'T12:00:00'))/864e5);
-let f13data=null;
+let f13data=null,f13Sel=null;
 const qLabel=p=>{const m=p.match(/^(\d{4})-(\d\d)/);return m?`Q${Math.ceil(m[2]/3)} ${m[1]}`:p};
+const qShort=p=>{const m=p.match(/^(\d{4})-(\d\d)/);return m?`Q${Math.ceil(m[2]/3)} ’${m[1].slice(2)}`:p};
 const usd=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(0)+'M':'$'+fmt(v);
-function f13Table(t,e,n){const all=e.quarters||[];if(!all.length)return `<div class="card mut"><b>${t}</b>: no 13F quarters collected yet.</div>`;
- if(!all.some(x=>x.shares>0))return `<div class="card"><h2>${t} · BlackRock 13F</h2><p class="SELL">No position found in ${all.length} quarter(s). The company ID (CUSIP ${(e.cusips||[]).join(', ')||'unknown'}) probably doesn’t match the filings, so these numbers can’t be trusted yet.</p></div>`;
- const qs=all.slice(-n);
- return `<div class="card"><h2>${t} · BlackRock 13F (all funds)</h2>`+qs.map((q,i)=>{const pr=i?qs[i-1]:null,d=pr?q.shares-pr.shares:null,pc=pr&&pr.shares?d/pr.shares*100:null,sp=pr&&pr.shares>0&&q.shares>0&&(q.shares/pr.shares>=3||q.shares/pr.shares<=1/3);
-  return `<div class="item"><div><span class="tk">${qLabel(q.period)}</span><div class="nm">period end ${q.period} · filed ${q.filed}</div></div><div class="r"><b>${fmt(q.shares)} sh</b><div class="${sp?'mut':d>0?'BUY':d<0?'SELL':'mut'}">${d==null?'first quarter shown':sp?'stock split: not comparable':(d>0?'▲ +':d<0?'▼ −':'')+fmt(Math.abs(d))+(pc!=null?' ('+(pc>0?'+':'')+pc.toFixed(2)+'%)':'')} · ${usd(q.value)}</div></div></div>`}).reverse().join('')+`<p class="mut">Real shares held across all BlackRock funds at quarter end (SEC 13F). Shares are not split-adjusted: a stock split makes the count jump without any buying.</p></div>`}
-function renderF13Auto(){const el=$('#f13Auto');if(!el)return;const ts=f13data&&f13data.tickers?Object.entries(f13data.tickers):[];
- el.innerHTML=ts.length?`<div class="card"><h2>Automatic 13F · watched companies</h2><p class="mut">Updated by the daily job${f13data.updated?' ('+f13data.updated+')':''}. Companies: ${ts.map(x=>x[0]).join(', ')}.</p></div>`+ts.map(([t,e])=>f13Table(t,e,5)).join(''):'<div class="card mut">No automatic 13F data yet. The daily job collects it for the watch list.</div>'}
+const cmp=v=>Math.abs(v)>=1e9?(v/1e9).toFixed(2)+'B':Math.abs(v)>=1e6?(v/1e6).toFixed(Math.abs(v)>=1e8?0:1)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':String(Math.round(v));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function niceTicks(lo,hi,n){const span=(hi-lo)||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mag,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mag,t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+step*1e-6;v+=step)t.push(v);return t}
+/* split-adjusted series: earlier quarters are rescaled when the share count jumps by a whole-number ratio (stock split) */
+function adjSeries(qs){const o=qs.map(q=>({p:q.period,raw:q.shares,adj:q.shares,value:q.value,filed:q.filed,split:null}));let cum=1;
+ for(let i=o.length-1;i>=1;i--){const a=o[i-1].raw,b=o[i].raw;if(a>0&&b>0){const r=b/a;let f=null;
+   if(r>=3){const k=Math.round(r);if(Math.abs(r-k)/k<0.2)f=k}else if(r<=1/3){const k=Math.round(1/r);if(Math.abs(1/r-k)/k<0.2)f=1/k}
+   if(f){o[i].split=f;cum*=f}}o[i-1].adj=o[i-1].raw*cum}
+ o.forEach((x,i)=>{const pr=i?o[i-1]:null;x.d=pr?x.adj-pr.adj:null;x.pct=pr&&pr.adj>0?x.d/pr.adj*100:null});return o}
+const fpct=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(Math.abs(v)<10?2:1)+'%';
+function barPath(x,y0,y1,w,r){x=+x;y0=+y0;y1=+y1;w=+w;const up=y1<y0,h=Math.abs(y1-y0);if(h<0.5)return `M${x},${y0}h${w}`;r=Math.min(r,h,w/2);
+ return up?`M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}V${y0}Z`:`M${x},${y0}V${y1-r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1-r}V${y0}Z`}
+function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<p class="mut">Need at least two quarters to draw a chart.</p>';
+ const W=360,L=46,R=14,n=s.length,slot=(W-L-R)/n,X=i=>L+slot*(i+.5);
+ const xl=[...new Set([0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1])];
+ const xLabels=(H,B)=>xl.map((i,k)=>`<text x="${X(i)}" y="${H-B+14}" text-anchor="${k===0?'start':i===n-1?'end':'middle'}" class="ax">${qShort(s[i].p)}</text>`).join('');
+ /* panel 1: shares held (line) */
+ const H1=176,T1=14,B1=22,vals=s.map(x=>x.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad,tk=niceTicks(lo,hi,4);
+ const Y=v=>T1+(H1-T1-B1)*(1-(v-lo)/(hi-lo)),pts=s.map((x,i)=>[X(i),Y(x.adj)]);
+ const line='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),yb=H1-B1;
+ const splits=s.map((x,i)=>x.split?`<line x1="${(X(i)-slot/2).toFixed(1)}" x2="${(X(i)-slot/2).toFixed(1)}" y1="${T1}" y2="${yb}" stroke="var(--mut)" stroke-width="1" opacity=".55"/><text x="${(X(i)-slot/2+3).toFixed(1)}" y="${T1+9}" class="ax">${x.split>=1?x.split+':1':'1:'+Math.round(1/x.split)} split</text>`:'').join('');
+ const svg1=`<svg viewBox="0 0 ${W} ${H1}" class="ch-svg" data-p="1" tabindex="0" role="img" aria-label="${esc(t)} shares held by BlackRock, ${qShort(s[0].p)} to ${qShort(s[n-1].p)}: from ${cmp(s[0].adj)} to ${cmp(s[n-1].adj)} (split-adjusted)">
+  ${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" class="ax">${cmp(v)}</text>`).join('')}
+  ${splits}
+  <path d="${line}L${pts[n-1][0].toFixed(1)},${yb}L${pts[0][0].toFixed(1)},${yb}Z" fill="var(--c-line)" opacity=".10"/>
+  <path d="${line}" fill="none" stroke="var(--c-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <line class="xh" y1="${T1}" y2="${yb}" stroke="var(--mut)" stroke-width="1" opacity="0"/>
+  <circle cx="${pts[n-1][0].toFixed(1)}" cy="${pts[n-1][1].toFixed(1)}" r="4.5" fill="var(--c-line)" stroke="var(--card)" stroke-width="2"/>
+  <text x="${W-R}" y="${(pts[n-1][1]-10).toFixed(1)}" text-anchor="end" class="lb">${cmp(s[n-1].adj)}</text>
+  <circle class="hd" r="4.5" fill="var(--c-line)" stroke="var(--card)" stroke-width="2" opacity="0"/>
+  ${xLabels(H1,B1)}
+  <rect class="hit" x="${L}" y="0" width="${W-L-R}" height="${H1}" fill="transparent"/></svg>`;
+ /* panel 2: change vs previous quarter (bars from a zero line) */
+ const H2=124,T2=12,B2=22,pc=s.map(x=>x.pct).filter(v=>v!=null),m=Math.max(1,...pc.map(Math.abs)),y0=T2+(H2-T2-B2)/2,sc=(H2-T2-B2)/2/m*.86,bw=Math.min(24,slot-4);
+ const lab=new Set([n-1]);let imx=-1,imn=-1;s.forEach((x,i)=>{if(x.pct==null)return;if(imx<0||x.pct>s[imx].pct)imx=i;if(imn<0||x.pct<s[imn].pct)imn=i});[imx,imn].forEach(i=>{if(i>=0&&Math.abs(s[i].pct)>=.05)lab.add(i)});
+ const bars=s.map((x,i)=>{if(x.pct==null)return '';const y1=y0-x.pct*sc,up=x.pct>=0;
+  return `<path class="bar" data-i="${i}" d="${barPath((X(i)-bw/2).toFixed(1),y0,y1.toFixed(1),bw,4)}" fill="${up?'var(--c-up)':'var(--c-down)'}"/>`+(lab.has(i)?`<text x="${X(i).toFixed(1)}" y="${(up?y1-5:y1+13).toFixed(1)}" text-anchor="middle" class="lb">${fpct(x.pct)}</text>`:'')}).join('');
+ const svg2=`<svg viewBox="0 0 ${W} ${H2}" class="ch-svg" data-p="2" tabindex="0" role="img" aria-label="${esc(t)} quarter-over-quarter change in BlackRock shares">
+  <line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--mut)" stroke-width="1" opacity=".6"/>
+  <text x="${L-6}" y="${(y0+3.5).toFixed(1)}" text-anchor="end" class="ax">0%</text>
+  <text x="${L-6}" y="${(y0-m*sc+3.5).toFixed(1)}" text-anchor="end" class="ax">+${m<10?m.toFixed(1):Math.round(m)}%</text>
+  <text x="${L-6}" y="${(y0+m*sc+3.5).toFixed(1)}" text-anchor="end" class="ax">−${m<10?m.toFixed(1):Math.round(m)}%</text>
+  ${bars}
+  <line class="xh" y1="${T2}" y2="${H2-B2}" stroke="var(--mut)" stroke-width="1" opacity="0"/>
+  ${xLabels(H2,B2)}
+  <rect class="hit" x="${L}" y="0" width="${W-L-R}" height="${H2}" fill="transparent"/></svg>`;
+ const nm=(e.names&&e.names[0])?` <span class="mut">· ${esc(e.names[0])}</span>`:'';
+ return `<div class="ch-head"><b>${esc(t)}</b>${nm}</div>
+ <div class="ch-read" aria-live="polite"></div>
+ <div class="ch-sub">Shares held by BlackRock, all funds <span class="mut">(split-adjusted)</span></div>${svg1}
+ <div class="ch-sub">Change vs previous quarter <span class="key"><i style="background:var(--c-up)"></i>added</span><span class="key"><i style="background:var(--c-down)"></i>reduced</span></div>${svg2}`}
+function wireF13(root){root.querySelectorAll('.f13chart').forEach(el=>{
+ const t=el.dataset.t,e=f13data&&f13data.tickers[t];if(!e||el.dataset.w)return;el.dataset.w=1;const s=adjSeries(e.quarters||[]),n=s.length;if(n<2)return;
+ const W=360,L=46,R=14,slot=(W-L-R)/n,read=el.querySelector('.ch-read'),svgs=[...el.querySelectorAll('.ch-svg')];let cur=n-1;
+ const set=i=>{cur=Math.max(0,Math.min(n-1,i));const x=s[cur],cx=L+slot*(cur+.5);
+  svgs.forEach(v=>{const xh=v.querySelector('.xh');xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('opacity','.7')});
+  const hd=el.querySelector('.hd'),vals=s.map(q=>q.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad;
+  hd.setAttribute('cx',cx);hd.setAttribute('cy',14+(176-14-22)*(1-(x.adj-lo)/(hi-lo)));hd.setAttribute('opacity','1');
+  el.querySelectorAll('.bar').forEach(b=>b.setAttribute('opacity',+b.dataset.i===cur?'1':'.6'));
+  read.textContent='';const b=document.createElement('b');b.textContent=`${qShort(x.p)} · ${fmt(x.raw)} shares`;read.appendChild(b);
+  const sp=document.createElement('span');sp.className='mut';sp.textContent=x.pct==null?' · first quarter shown':` · ${fpct(x.pct)} vs ${qShort(s[cur-1].p)}${x.split?' (stock split, adjusted)':''} · ${usd(x.value)}`;read.appendChild(sp)};
+ svgs.forEach(v=>{const at=ev=>{const r=v.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;set(Math.floor((px-L)/slot))};
+  v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
+  v.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'){set(cur-1);ev.preventDefault()}else if(ev.key==='ArrowRight'){set(cur+1);ev.preventDefault()}})});
+ set(n-1)})}
+function f13Rows(e,n){const s=adjSeries(e.quarters||[]).slice(-n);
+ return s.slice().reverse().map(x=>`<div class="item"><div><span class="tk">${qLabel(x.p)}</span><div class="nm">period end ${x.p} · filed ${x.filed}</div></div><div class="r"><b>${fmt(x.raw)} sh</b><div class="${x.split?'mut':x.d>0?'BUY':x.d<0?'SELL':'mut'}">${x.pct==null?'first quarter shown':x.split?'stock split: adjusted':(x.d>0?'▲ +':x.d<0?'▼ −':'')+fmt(Math.abs(x.d))+' ('+fpct(x.pct)+')'} · ${usd(x.value)}</div></div></div>`).join('')}
+function f13Panel(t){const e=f13data&&f13data.tickers[t];if(!e)return '';const all=e.quarters||[];
+ if(!all.length)return `<div class="card mut"><b>${esc(t)}</b>: no 13F quarters collected yet.</div>`;
+ if(!all.some(x=>x.shares>0))return `<div class="card"><h2>${esc(t)} · BlackRock 13F</h2><p class="SELL">No position found in ${all.length} quarter(s). The security ID (CUSIP ${esc((e.cusips||[]).join(', ')||'unknown')}) probably doesn’t match the filings, so these numbers can’t be trusted yet.</p></div>`;
+ return `<div class="card f13chart" data-t="${esc(t)}">${f13Chart(t,e)}<details><summary class="mut" style="cursor:pointer;margin-top:8px">Table of all quarters</summary>${f13Rows(e,40)}</details><p class="mut">Real shares held across all BlackRock funds at quarter end (SEC 13F). The chart rescales for stock splits; the table shows the raw filed numbers.${e.cusip_source?' Security ID '+esc(e.cusip_source)+'.':''}</p></div>`}
+function f13Leaders(){const rows=[];for(const [t,e] of Object.entries(f13data.tickers)){const s=adjSeries(e.quarters||[]);if(s.length<2)continue;const x=s[s.length-1],p=s[s.length-2];
+  if(x.raw>0&&p.adj>0&&x.pct!=null)rows.push({t,name:(e.names&&e.names[0])||'',pct:x.pct,d:x.d,per:x.p,prev:p.p})}
+ const up=rows.filter(r=>r.pct>0).sort((a,b)=>b.pct-a.pct).slice(0,6),dn=rows.filter(r=>r.pct<0).sort((a,b)=>a.pct-b.pct).slice(0,6);
+ const li=r=>`<button type="button" class="lead" data-t="${esc(r.t)}"><span><b>${esc(r.t)}</b> <span class="mut">${esc(r.name.slice(0,22))}</span></span><span class="${r.pct>0?'BUY':'SELL'}"><b>${fpct(r.pct)}</b> <span class="mut">${r.d>0?'+':'−'}${cmp(Math.abs(r.d))} sh</span></span></button>`;
+ return rows.length?`<div class="card"><h2>What BlackRock changed in ${qLabel(rows[0].per)}</h2><p class="mut">Biggest moves vs the prior quarter, across your watched companies. Tap one to chart it.</p>
+ <div class="mut" style="margin:6px 0 2px">▲ Added most</div>${up.map(li).join('')||'<p class="mut">None.</p>'}<div class="mut" style="margin:10px 0 2px">▼ Reduced most</div>${dn.map(li).join('')||'<p class="mut">None.</p>'}</div>`:''}
+function renderF13Auto(){const el=$('#f13Auto');if(!el)return;const ts=f13data&&f13data.tickers?Object.keys(f13data.tickers).filter(t=>(f13data.tickers[t].quarters||[]).length).sort():[];
+ if(!ts.length){el.innerHTML='<div class="card mut">No automatic 13F data yet. The daily job collects it for the watch list.</div>';return}
+ if(!f13Sel||!ts.includes(f13Sel))f13Sel=ts.includes('NVDA')?'NVDA':ts[0];
+ el.innerHTML=f13Leaders()+`<div class="card"><h2>Holding over time</h2><label>Company (${ts.length} watched${f13data.updated?' · updated '+f13data.updated:''})</label><select id="f13Pick">${ts.map(t=>{const nm=((f13data.tickers[t].names||[])[0]||'').slice(0,26);return `<option value="${esc(t)}"${t===f13Sel?' selected':''}>${esc(t)}${nm?' · '+esc(nm):''}</option>`}).join('')}</select></div><div id="f13One">${f13Panel(f13Sel)}</div>`;
+ const one=$('#f13One');wireF13(one);
+ $('#f13Pick').onchange=ev=>{f13Sel=ev.target.value;one.innerHTML=f13Panel(f13Sel);wireF13(one)};
+ el.querySelectorAll('.lead').forEach(b=>b.onclick=()=>{f13Sel=b.dataset.t;$('#f13Pick').value=f13Sel;one.innerHTML=f13Panel(f13Sel);wireF13(one);one.scrollIntoView({behavior:'smooth',block:'start'})})}
 let onlyUp=false;
 const stakeTxt=f=>f.shares!=null||f.pct!=null?`${f.shares!=null?fmt(f.shares)+' shares':''}${f.shares!=null&&f.pct!=null?' · ':''}${f.pct!=null?f.pct+'%':''}`:'stake not read';
 const dirTxt=f=>f.dir==='up'?`<span class="tag BUY">${f.new?'▲ NEW STAKE':'▲ INCREASED'}</span>`:f.dir==='exit'?`<span class="tag SELL">▼ EXITED (below 5%)</span>`:f.dir==='etf'?`<span class="tag" style="color:var(--mut)">BLACKROCK FUND</span>`:f.dir==='switch'?`<span class="tag" style="color:var(--mut)">↔ SECURITY CHANGE</span>`:f.dir==='down'?`<span class="tag SELL">▼ REDUCED</span>`:f.dir==='first'?`<span class="tag" style="color:var(--mut)">FIRST SEEN</span>`:'';
@@ -276,14 +359,14 @@ async function company(){const raw=$('#cQ').value.trim(),q=raw.toLowerCase(),out
  let auto13='';if(f13data&&f13data.tickers){const QU=raw.toUpperCase(),tk=new Set();for(const t in f13data.tickers){const e=f13data.tickers[t];if(t===QU||(e.names||[]).some(n=>{const nn=normN(n);return nn&&(keys.some(k=>k&&(nn.includes(k)||k.includes(nn)))||nn.includes(normN(raw)))}))tk.add(t)}
   for(const f of filingsData)if(f.watch&&f13data.tickers[f.watch]&&keys.some(k=>k&&normN(f.subject).includes(k)))tk.add(f.watch);
   for(const r of holdTickers)if(f13data.tickers[r])tk.add(r);
-  auto13=[...tk].map(t=>f13Table(t,f13data.tickers[t],6)).join('')}
+  auto13=[...tk].slice(0,3).map(t=>f13Panel(t)).join('')}
  h+=auto13||'';
  // 3) 13F
  let f13='';if(last13F){const find=m=>[...m.values()].filter(r=>keys.some(k=>k&&normN(r[1]).includes(k)));
   const a=find(new Map(last13F.A.map(r=>[r[0],r]))),b=find(new Map(last13F.B.map(r=>[r[0],r])));
   const A=new Map(a.map(r=>[r[0],r]));f13=b.map(r=>{const o=A.get(r[0]);const d=o?r[2]-o[2]:r[2];return `<div class="item"><div><b>${r[1].replace(/</g,'&lt;')}</b><div class="nm">CUSIP ${r[0]}</div></div><div class="r"><b>${fmt(r[2])} sh</b><div class="${d>0?'BUY':d<0?'SELL':'mut'}">${o?(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' vs older quarter':'new position'}</div></div></div>`}).join('')}
  h+=sec('13F (quarterly, whole BlackRock)',f13||(last13F?'':'<p class="mut">Load two 13F files in the 13F tab first.</p>'),'The real share count BlackRock held at quarter end, across all its funds.');
- out.innerHTML=h}
+ out.innerHTML=h;wireF13(out)}
 $('#cQ').oninput=company;
 async function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo').value,out=$('#dOut');
  if(!e||!allDates(e).length){out.innerHTML='<div class="card mut">No data yet. Go to <b>Import</b> and add an iShares holdings CSV. Add another on a different day to see changes.</div>';return}
