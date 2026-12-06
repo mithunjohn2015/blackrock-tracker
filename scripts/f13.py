@@ -62,13 +62,21 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             js = json.loads(tracker.http_get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
         except Exception as e:
             errors.append(f"13F list {cik}: {e}"); continue
-        rec = js.get("filings", {}).get("recent", {})
-        for i, form in enumerate(rec.get("form", [])):
-            per = rec.get("reportDate", [""] * len(rec["form"]))[i]
-            if form.upper() == "13F-HR" and per and per >= since:
-                cand = dict(period=per, filed=rec["filingDate"][i], accession=rec["accessionNumber"][i], cik=cik)
-                if per not in best or cand["filed"] > best[per]["filed"]:
-                    best[per] = cand
+        pages = [js.get("filings", {}).get("recent", {})]
+        for ext in js.get("filings", {}).get("files", []):  # older filings live in extra pages
+            if ext.get("filingTo", "9999") >= since:
+                try:
+                    pages.append(json.loads(tracker.http_get(f"https://data.sec.gov/submissions/{ext['name']}")))
+                    time.sleep(0.2)
+                except Exception as e:
+                    errors.append(f"13F list {ext.get('name')}: {e}")
+        for rec in pages:
+            for i, form in enumerate(rec.get("form", [])):
+                per = (rec.get("reportDate") or [""] * len(rec["form"]))[i]
+                if form.upper() == "13F-HR" and per and per >= since:
+                    cand = dict(period=per, filed=rec["filingDate"][i], accession=rec["accessionNumber"][i], cik=cik)
+                    if per not in best or cand["filed"] > best[per]["filed"]:
+                        best[per] = cand
     new = 0
     for per, c in sorted(best.items()):
         if c["accession"] in done:
