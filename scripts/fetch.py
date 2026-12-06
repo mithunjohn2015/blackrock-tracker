@@ -2,7 +2,9 @@
 """Daily job: download iShares holdings + SEC 13D/13G list into data/ (read by the web app).
 Writes data/<ETF>/<as_of>.json, data/index.json, data/filings.json, data/status.json.
 One failing source never stops the others."""
-import json, os, sys, time
+import json, os, re, sys, time
+from html import unescape
+from urllib.parse import urljoin
 from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tracker
@@ -14,11 +16,26 @@ def write_json(path, obj):
         json.dump(obj, f, separators=(",", ":"))
 
 
+def find_download_link(html, base_url):
+    """The 'Download holdings' link on an iShares fund page (a .ajax URL with fileType=csv)."""
+    pat = r'(?:href|data-href)=["\']([^"\']*fileType=csv[^"\']*)["\']'
+    for m in re.finditer(pat, html):
+        href = unescape(m.group(1))
+        if "dataType=fund" in href or "holdings" in href.lower():
+            return urljoin(base_url, href)
+    return None
+
+
 def fetch_etfs(cfg, data_dir, errors):
     for etf, url in cfg["etfs"].items():
         text = ""
         try:
             text = tracker.http_get(url).decode("utf-8", "replace")
+            if text.lstrip().lower().startswith(("<!doctype html", "<html")):
+                link = find_download_link(text, url)  # got the fund page: follow its own download link
+                if not link:
+                    raise ValueError("got the fund web page and found no holdings download link in it")
+                text = tracker.http_get(link).decode("utf-8", "replace")
             as_of, rows = tracker.parse_ishares_csv(text)
             if not rows:
                 raise ValueError("no rows parsed")
@@ -30,6 +47,9 @@ def fetch_etfs(cfg, data_dir, errors):
                 print(f"{etf}: {as_of} already stored")
         except Exception as e:
             snip = " ".join(text.split())[:160]
+            if text.lstrip().lower().startswith(("<!doctype html", "<html")):
+                k = text.find("fileType")
+                snip = " ".join(text[max(0, k - 150):k + 200].split()) if k >= 0 else snip
             msg = f"{etf}: {e}" + (f" | got {len(text)} chars starting: {snip}" if text else "")
             errors.append(msg); print(msg, file=sys.stderr)
 
