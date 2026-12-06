@@ -175,6 +175,46 @@ def add_direction(filings):
         last[k] = f
 
 
+def fetch_watch(cfg, known, data_dir, errors):
+    """Always find BlackRock's 13D/13G filings about watched companies, however old.
+    Uses each company's own SEC listing, then reads each filing header to see who filed it."""
+    import probe
+    watch = cfg.get("watch") or {}
+    since = cfg.get("watch_since", "2022-01-01")
+    cache_path = os.path.join(data_dir, "watch_cache.json")
+    cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+    added = 0
+    for tick, cik in watch.items():
+        try:
+            for js in probe.listings(cik, since):
+                rec = js.get("filings", {}).get("recent", {})
+                for i, form in enumerate(rec.get("form", [])):
+                    up = form.upper()
+                    if not ("13G" in up or "13D" in up) or rec["filingDate"][i] < since:
+                        continue
+                    acc = rec["accessionNumber"][i]
+                    if acc in known or acc in cache:
+                        continue
+                    url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}.txt"
+                    try:
+                        filers = probe.parse_filers(tracker.http_get(url, {"Range": "bytes=0-12000"}).decode("utf-8", "replace"))
+                    except Exception as e:
+                        errors.append(f"watch {tick} {acc}: {e}"); continue
+                    time.sleep(0.2)
+                    is_br = any("blackrock" in (x["name"] or "").lower() for x in filers)
+                    cache[acc] = 1 if is_br else 0
+                    if is_br:
+                        docs = rec.get("primaryDocument", [])
+                        known[acc] = dict(accession=acc, cik=str(cik).zfill(10), form=form, filed=rec["filingDate"][i],
+                                          doc=docs[i] if i < len(docs) else "", subject=(js.get("name") or tick), watch=tick,
+                                          url=f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}-index.htm")
+                        added += 1
+        except Exception as e:
+            errors.append(f"watch {tick}: {e}")
+    write_json(cache_path, cache)
+    return added
+
+
 def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400):
     path = os.path.join(data_dir, "filings.json")
     known = {f["accession"]: f for f in (json.load(open(path)) if os.path.exists(path) else [])}
@@ -206,6 +246,7 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400)
                 known[f["accession"]] = f
         except Exception as e:
             errors.append(f"filings {cik}: {e}"); print(f"filings {cik}: FAILED {e}", file=sys.stderr)
+    watched = fetch_watch(cfg, known, data_dir, errors)
     notes, todo = [], [f for f in known.values() if not f.get("tried") or f.get("v") != 2]
     todo.sort(key=lambda f: f["filed"], reverse=True)
     for f in todo[:max_enrich]:
@@ -215,7 +256,7 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400)
     write_json(path, out)
     got = sum(1 for f in out if f.get("pct") is not None or f.get("shares") is not None)
     print(f"filings: {new} new, {len(out)} kept, {got} with stake data, {len(notes)} notes")
-    return {"filings": len(out), "with_stake": got, "with_cusip": sum(1 for f in out if f.get("cusip")), "notes": notes[:5]}
+    return {"filings": len(out), "watched_added": watched, "with_stake": got, "with_cusip": sum(1 for f in out if f.get("cusip")), "notes": notes[:5]}
 
 
 def main(data_dir="data"):

@@ -13,5 +13,13 @@
     "SCHEDULE 13G/A",
     "SCHEDULE 13D",
     "SCHEDULE 13D/A"
-  ]
+  ],
+  "watch": {
+    "NVDA": "1045810",
+    "TSLA": "1318605",
+    "AAPL": "320193",
+    "MSFT": "789019",
+    "AMZN": "1018724"
+  },
+  "watch_since": "2022-01-01"
 }

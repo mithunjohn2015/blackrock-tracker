@@ -10,11 +10,12 @@ ISSUERS = {"NVDA": "1045810", "TSLA": "1318605", "AAPL": "320193", "MSFT": "7890
 SINCE = "2022-01-01"
 
 
-def listings(cik):
+def listings(cik, since=None):
+    since = since or SINCE
     js = json.loads(tracker.http_get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json"))
     yield js
     for ext in js.get("filings", {}).get("files", []):
-        if ext.get("filingTo", "9999") >= SINCE:
+        if ext.get("filingTo", "9999") >= since:
             time.sleep(0.2)
             yield {"name": js.get("name"), "filings": {"recent": json.loads(tracker.http_get(f"https://data.sec.gov/submissions/{ext['name']}"))}}
 
