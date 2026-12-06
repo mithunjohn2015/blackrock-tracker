@@ -269,6 +269,13 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400)
 def main(data_dir="data"):
     cfg = json.load(open(os.path.join(data_dir, "config.json")))
     errors = []
+    resolved = None
+    try:
+        import watch
+        resolved = watch.resolve(cfg, data_dir, errors)           # tickers -> company IDs
+        cfg["_cusips"] = watch.derive_cusips(cfg, resolved, errors, parse_doc, data_dir)  # -> security IDs
+    except Exception as e:
+        errors.append(f"watch setup: {e}")
     fetch_etfs(cfg, data_dir, errors)
     build_index(data_dir)
     info = fetch_filings(cfg, data_dir, errors) or {}
@@ -278,7 +285,7 @@ def main(data_dir="data"):
         info.update(f13.run(cfg, flist, data_dir, errors))
     except Exception as e:
         errors.append(f"13F: {e}")
-    write_json(os.path.join(data_dir, "status.json"), {"updated": date.today().isoformat(), "errors": errors, **info})
+    write_json(os.path.join(data_dir, "status.json"), {"updated": date.today().isoformat(), "errors": errors, "unresolved": (resolved or {}).get("unresolved", {}), **info})
 
 
 if __name__ == "__main__":

@@ -34,6 +34,30 @@ def parse_infotable(text, wanted):
     return out
 
 
+_SUFFIX = r"\b(inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group|the|class|cl|com|common|stock|shares|new|de|nv|n v|sa|ag|ads|adr|lp|llc)\b"
+
+
+def norm_name(n):
+    return re.sub(r"\s+", " ", re.sub(_SUFFIX, " ", re.sub(r"[^a-z0-9 ]", " ", (n or "").lower()))).strip()
+
+
+def name_index(text):
+    """normalised issuer name -> {cusip: shares} over every plain-share row of one 13F information table."""
+    out = {}
+    for m in re.finditer(r"<(?:\w+:)?infoTable\b[^>]*>(.*?)</(?:\w+:)?infoTable>", text, re.S | re.I):
+        b = m.group(1)
+        if tag(b, "putCall") or (tag(b, "sshPrnamtType") or "SH").upper() != "SH":
+            continue
+        cu = (tag(b, "cusip") or "").replace(" ", "").upper()
+        try:
+            sh = float((tag(b, "sshPrnamt") or "0").replace(",", ""))
+        except ValueError:
+            continue
+        d = out.setdefault(norm_name(tag(b, "nameOfIssuer")), {})
+        d[cu] = d.get(cu, 0.0) + sh
+    return out
+
+
 def filing_files(cik, acc):
     base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/"
     idx = json.loads(tracker.http_get(base + "index.json"))
@@ -45,13 +69,18 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     path = os.path.join(data_dir, "f13.json")
     state = json.load(open(path)) if os.path.exists(path) else {"tickers": {}}
     tick = state.setdefault("tickers", {})
-    cusips = {t: set(v) for t, v in {**DEFAULT_CUSIPS, **(cfg.get("watch_cusip") or {})}.items()}
+    cusips = {t: set(v) for t, v in {**DEFAULT_CUSIPS, **(cfg.get("_cusips") or {}), **(cfg.get("watch_cusip") or {})}.items()}
     for f in filings:  # also learn CUSIPs from the 13G filings we already read
         if f.get("watch") and f.get("cusip"):
             cusips.setdefault(f["watch"], set()).add(f["cusip"])
     watch = set(cfg.get("watch") or {})
     cusips = {t: c for t, c in cusips.items() if t in watch}
+    for t in list(tick):
+        if t not in watch:
+            del tick[t]  # no longer watched
     wanted = {c: t for t, cs in cusips.items() for c in cs}
+    titles = cfg.get("_titles") or {}
+    need_names = {t for t in watch if not cusips.get(t) and titles.get(t)}  # no security ID yet: match by company name
     for t in watch:
         e = tick.setdefault(t, {"quarters": []}); e["cusips"] = sorted(cusips.get(t, []))
     seen = set(state.get("seen", []))
@@ -76,6 +105,23 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
                     cand = dict(period=per, filed=rec["filingDate"][i], accession=rec["accessionNumber"][i], cik=cik)
                     if per not in best or cand["filed"] > best[per]["filed"]:
                         best[per] = cand
+    if need_names and best:  # find security IDs by company name in the newest filing
+        latest = best[max(best)]
+        try:
+            idx = {}
+            for url in filing_files(latest["cik"], latest["accession"]):
+                for k, d in name_index(tracker.http_get(url).decode("utf-8", "replace")).items():
+                    for cu, sh in d.items():
+                        idx.setdefault(k, {})[cu] = idx.get(k, {}).get(cu, 0.0) + sh
+            for t in need_names:
+                cand = idx.get(norm_name(titles[t]))
+                if cand:
+                    cu = max(cand, key=cand.get)
+                    cusips[t] = {cu}; wanted[cu] = t; tick[t]["cusip_source"] = "matched by company name"
+        except Exception as e:
+            errors.append(f"13F name match: {e}")
+    for t in watch:
+        tick[t]["cusips"] = sorted(cusips.get(t, []))
     new = 0
     for per, c in sorted(best.items()):
         if all(any(q["period"] == per and q["accession"] == c["accession"] for q in tick[t]["quarters"]) for t in watch):

@@ -14,54 +14,90 @@
     "SCHEDULE 13D",
     "SCHEDULE 13D/A"
   ],
-  "watch": {
-    "NVDA": "1045810",
-    "TSLA": "1318605",
-    "AAPL": "320193",
-    "MSFT": "789019",
-    "AMZN": "1018724",
-    "GOOGL": "1652044",
-    "META": "1326801",
-    "AVGO": "1730168",
-    "BRK-B": "1067983",
-    "JPM": "19617",
-    "LLY": "59478",
-    "V": "1403161",
-    "XOM": "34088",
-    "WMT": "104169",
-    "UNH": "731766"
-  },
+  "watch": {},
   "watch_since": "2022-01-01",
   "watch_cusip": {
-    "GOOGL": [
-      "02079K305"
-    ],
-    "META": [
-      "30303M102"
-    ],
-    "AVGO": [
-      "11135F101"
+    "GOOG": [
+      "02079K107"
     ],
     "BRK-B": [
       "084670702"
-    ],
-    "JPM": [
-      "46625H100"
-    ],
-    "LLY": [
-      "532457108"
-    ],
-    "V": [
-      "92826C839"
-    ],
-    "XOM": [
-      "30231G102"
-    ],
-    "WMT": [
-      "931142103"
-    ],
-    "UNH": [
-      "91324P102"
     ]
-  }
+  },
+  "watch_tickers": [
+    "AAPL",
+    "NVDA",
+    "AMD",
+    "GOOG",
+    "TSLA",
+    "AVGO",
+    "GE",
+    "SPCX",
+    "QCOM",
+    "NOW",
+    "NET",
+    "NBIS",
+    "ALNY",
+    "ASML",
+    "MSFT",
+    "AMZN",
+    "META",
+    "NFLX",
+    "BKNG",
+    "ABNB",
+    "UNH",
+    "SPGI",
+    "BABA",
+    "V",
+    "ORCL",
+    "FEDERALBNK.NS",
+    "PLTR",
+    "NVO",
+    "CRM",
+    "DIS",
+    "UBER",
+    "BX",
+    "PANW",
+    "FTNT",
+    "HCA",
+    "HOOD",
+    "WM",
+    "COIN",
+    "DDOG",
+    "CPRT",
+    "SOFI",
+    "RGTI",
+    "BBAI",
+    "AEM",
+    "NUGT",
+    "GFI",
+    "MSTR",
+    "MARA",
+    "DSGX",
+    "MA",
+    "MELI",
+    "VEEV",
+    "SSNLF",
+    "TTD",
+    "MSI",
+    "NLST",
+    "ICE",
+    "GRID",
+    "ANT",
+    "LIN",
+    "MU",
+    "SNDK",
+    "BRK-B",
+    "JPM",
+    "LLY",
+    "XOM",
+    "WMT"
+  ],
+  "watch_skip": [
+    "GRID",
+    "NUGT",
+    "FEDERALBNK.NS",
+    "SSNLF",
+    "BTC-USD"
+  ]
 }
