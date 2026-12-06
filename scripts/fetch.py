@@ -111,10 +111,12 @@ def enrich(f, notes):
     f.update({k: v for k, v in d.items() if v is not None})
     if d["issuer"] and not f.get("subject"):
         f["subject"] = d["issuer"]
+    if not f.get("subject"):
+        f["subject"] = tracker.fetch_subject(f)
 
 
 def issuer_key(f):
-    return f.get("cusip") or f.get("icik") or re.sub(r"[^a-z0-9]", "", (f.get("subject") or "").lower()) or None
+    return f.get("icik") or f.get("cusip") or re.sub(r"[^a-z0-9]", "", (f.get("subject") or "").lower()) or None
 
 
 def is_fund(f):
@@ -126,6 +128,20 @@ def add_direction(filings):
     """Compare each filing with BlackRock's previous filing for the same security.
     dir: up / down / same / first / exit (stake now 0, i.e. below 5%) / etf (BlackRock's own fund)."""
     last = {}
+    def first_word(f):
+        w = re.sub(r"[^a-z0-9 ]", " ", (f.get("subject") or "").lower()).split()
+        return w[0] if w else None
+    def zero_of(f):
+        return (f.get("pct") == 0) or (f.get("pct") is None and f.get("shares") == 0)
+    # same day, same company: one filing at 0% and another with a stake = restructure / new security, not a real exit
+    groups = {}
+    for f in filings:
+        if f.get("pct") is None and f.get("shares") is None:
+            continue
+        for key in (f.get("icik"), first_word(f)):
+            if key:
+                groups.setdefault((key, f["filed"]), []).append(f)
+    switch = {id(f) for g in groups.values() if any(zero_of(x) for x in g) and any(not zero_of(x) for x in g) for f in g if zero_of(f)}
     for f in sorted(filings, key=lambda x: (x["filed"], x["accession"])):
         for k in ("dir", "prev_pct", "prev_shares", "new"):
             f.pop(k, None)
@@ -140,6 +156,8 @@ def add_direction(filings):
         zero = (f.get("pct") == 0) or (f.get("pct") is None and f.get("shares") == 0)
         if prev is not None:
             f["prev_pct"], f["prev_shares"] = prev.get("pct"), prev.get("shares")
+        if id(f) in switch:
+            f["dir"] = "switch"; continue  # neutral: doesn't reset the company's history
         if zero:
             f["dir"] = "exit"
         elif prev is None:
@@ -153,7 +171,7 @@ def add_direction(filings):
         last[k] = f
 
 
-def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=150):
+def fetch_filings(cfg, data_dir, errors, days=400, max_new=3000, max_enrich=400):
     path = os.path.join(data_dir, "filings.json")
     known = {f["accession"]: f for f in (json.load(open(path)) if os.path.exists(path) else [])}
     since = (date.today() - timedelta(days=days)).isoformat()
@@ -162,7 +180,15 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=150):
     for cik in cfg["cik"]:
         try:
             js = json.loads(tracker.http_get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
-            for f in tracker.parse_submissions(js, forms, since):
+            lists = [js]
+            for ext in js.get("filings", {}).get("files", []):  # older filings live in extra files
+                if ext.get("filingTo", "9999") >= since:
+                    try:
+                        old = json.loads(tracker.http_get(f"https://data.sec.gov/submissions/{ext['name']}"))
+                        lists.append({"cik": js.get("cik"), "filings": {"recent": old}}); time.sleep(0.2)
+                    except Exception as e:
+                        errors.append(f"filings list {ext.get('name')}: {e}")
+            for f in (x for l in lists for x in tracker.parse_submissions(l, forms, since)):
                 k = known.get(f["accession"])
                 if k is not None:  # saved by an older version without its document name: fill in and retry
                     if not k.get("doc") and f.get("doc"):
@@ -172,7 +198,7 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=150):
                     continue
                 if new >= max_new:
                     continue
-                f["subject"] = tracker.fetch_subject(f); new += 1; time.sleep(0.2)
+                f["subject"] = ""; new += 1  # name comes from the document itself (see enrich)
                 known[f["accession"]] = f
         except Exception as e:
             errors.append(f"filings {cik}: {e}"); print(f"filings {cik}: FAILED {e}", file=sys.stderr)
@@ -180,7 +206,7 @@ def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=150):
     todo.sort(key=lambda f: f["filed"], reverse=True)
     for f in todo[:max_enrich]:
         enrich(f, notes); time.sleep(0.2)
-    out = sorted(known.values(), key=lambda f: f["filed"], reverse=True)[:1500]
+    out = sorted(known.values(), key=lambda f: f["filed"], reverse=True)[:4000]
     add_direction(out)
     write_json(path, out)
     got = sum(1 for f in out if f.get("pct") is not None or f.get("shares") is not None)
