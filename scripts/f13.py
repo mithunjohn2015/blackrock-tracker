@@ -88,7 +88,7 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     wanted = {c: t for t, cs in cusips.items() for c in cs}
     titles = cfg.get("_titles") or {}
     # no security ID yet, or the ID we have never shows up as a holding: match by company name instead
-    need_names = {t for t in watch if titles.get(t) and (not cusips.get(t) or (tick.get(t, {}).get("quarters") and not any(q["shares"] > 0 for q in tick[t]["quarters"])))}
+    need_names = {t for t in watch if titles.get(t) and (not cusips.get(t) or (tick.get(t, {}).get("quarters") and not any(q["shares"] > 0 for q in tick[t]["quarters"])) or tick.get(t, {}).get("mismatch")) and t not in (cfg.get("watch_cusip") or {})}
     for t in watch:
         e = tick.setdefault(t, {"quarters": []}); e["cusips"] = sorted(cusips.get(t, []))
     seen = set(state.get("seen", []))
@@ -131,7 +131,8 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
                 if cand:
                     cu = max(cand, key=cand.get)
                     if cusips.get(t) != {cu}:
-                        tick[t]["quarters"] = []  # redo every quarter with the corrected security ID
+                        tick[t]["quarters"] = []; tick[t]["names"] = []  # redo every quarter with the corrected security ID
+                    tick[t].pop("mismatch", None)
                     cusips[t] = {cu}; wanted[cu] = t; tick[t]["cusip_source"] = "matched by company name"
                 else:  # leave a hint so a failed match can be diagnosed
                     first = key.split(" ")[0] if key else ""
@@ -159,6 +160,10 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
         for t, cs in cusips.items():
             first = norm_name(titles.get(t, ""))[:5]
             good = {cu for cu in cs if cu in names and first and norm_name(names[cu])[:5] == first}
+            if not good and first and any(cu in names for cu in cs):
+                tick[t]["mismatch"] = True  # the IDs we have belong to other companies: match by name next run
+            else:
+                tick[t].pop("mismatch", None)
             if good:  # a learned ID that belongs to some other company must not be counted
                 cs = good
                 cusips[t] = good
@@ -168,7 +173,7 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             qs[:] = [q for q in qs if q["period"] != per]
             qs.append(dict(period=per, filed=c["filed"], accession=c["accession"], shares=sh, value=val))
             qs.sort(key=lambda q: q["period"])
-            found = sorted({names[cu] for cu in cs if cu in names})
+            found = [] if tick[t].get("mismatch") else sorted({names[cu] for cu in cs if cu in names})
             if found:
                 tick[t]["names"] = sorted(set(tick[t].get("names", [])) | set(found))
         seen.add(c["accession"]); new += 1
