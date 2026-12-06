@@ -1,0 +1,374 @@
+{
+ "issuers": {
+  "NVDA": {
+   "cik": "1045810",
+   "name": "NVIDIA CORP",
+   "filings": [
+    {
+     "filed": "2026-07-20",
+     "form": "SCHEDULE 13G",
+     "accession": "0001045810-26-000062",
+     "filers": [
+      {
+       "name": "NVIDIA CORP",
+       "cik": "1045810"
+      }
+     ]
+    },
+    {
+     "filed": "2026-04-28",
+     "form": "SCHEDULE 13G",
+     "accession": "0002100119-26-000017",
+     "filers": [
+      {
+       "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+       "cik": "2100119"
+      }
+     ]
+    },
+    {
+     "filed": "2026-03-26",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-000426",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2026-01-30",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-000226",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2026-01-26",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001045810-26-000008",
+     "filers": [
+      {
+       "name": "NVIDIA CORP",
+       "cik": "1045810"
+      }
+     ]
+    },
+    {
+     "filed": "2025-05-15",
+     "form": "SCHEDULE 13G",
+     "accession": "0001045810-25-000103",
+     "filers": [
+      {
+       "name": "NVIDIA CORP",
+       "cik": "1045810"
+      }
+     ]
+    },
+    {
+     "filed": "2025-02-14",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001045810-25-000014",
+     "filers": [
+      {
+       "name": "NVIDIA CORP",
+       "cik": "1045810"
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "total_13dg_since": 7
+  },
+  "TSLA": {
+   "cik": "1318605",
+   "name": "Tesla, Inc.",
+   "filings": [
+    {
+     "filed": "2026-10-27",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0002012383-26-003852",
+     "filers": [
+      {
+       "name": "BlackRock, Inc.",
+       "cik": "2012383"
+      }
+     ]
+    },
+    {
+     "filed": "2026-06-17",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-26-075203",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2026-04-30",
+     "form": "SCHEDULE 13G",
+     "accession": "0002100119-26-001134",
+     "filers": [
+      {
+       "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+       "cik": "2100119"
+      }
+     ]
+    },
+    {
+     "filed": "2026-04-23",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-26-047683",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    },
+    {
+     "filed": "2026-03-27",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-002479",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2025-11-10",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-25-109266",
+     "filers": [
+      {
+       "name": "Musk Elon",
+       "cik": "1494730"
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "total_13dg_since": 6
+  },
+  "AAPL": {
+   "cik": "320193",
+   "name": "Apple Inc.",
+   "filings": [
+    {
+     "filed": "2026-04-29",
+     "form": "SCHEDULE 13G",
+     "accession": "0002100119-26-000139",
+     "filers": [
+      {
+       "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+       "cik": "2100119"
+      }
+     ]
+    },
+    {
+     "filed": "2026-03-26",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-000630",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2025-07-29",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000932471-25-000778",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "total_13dg_since": 3
+  },
+  "MSFT": {
+   "cik": "789019",
+   "name": "MICROSOFT CORP",
+   "filings": [
+    {
+     "filed": "2026-04-30",
+     "form": "SCHEDULE 13G",
+     "accession": "0002100119-26-000820",
+     "filers": [
+      {
+       "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+       "cik": "2100119"
+      }
+     ]
+    },
+    {
+     "filed": "2026-03-27",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-001884",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "total_13dg_since": 2
+  },
+  "AMZN": {
+   "cik": "1018724",
+   "name": "AMAZON COM INC",
+   "filings": [
+    {
+     "filed": "2026-11-12",
+     "form": "SCHEDULE 13G",
+     "accession": "0001104659-26-126255",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2026-08-06",
+     "form": "SCHEDULE 13G",
+     "accession": "0001104659-26-092071",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2026-04-29",
+     "form": "SCHEDULE 13G",
+     "accession": "0002100119-26-000133",
+     "filers": [
+      {
+       "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+       "cik": "2100119"
+      }
+     ]
+    },
+    {
+     "filed": "2026-03-26",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0000102909-26-000582",
+     "filers": [
+      {
+       "name": "VANGUARD GROUP INC",
+       "cik": "102909"
+      }
+     ]
+    },
+    {
+     "filed": "2026-02-10",
+     "form": "SCHEDULE 13G",
+     "accession": "0001104659-26-012665",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2025-10-14",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-25-099267",
+     "filers": [
+      {
+       "name": "BEZOS JEFFREY P",
+       "cik": "1043298"
+      }
+     ]
+    },
+    {
+     "filed": "2025-04-14",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-25-034700",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    },
+    {
+     "filed": "2025-02-07",
+     "form": "SCHEDULE 13G/A",
+     "accession": "0001104659-25-010585",
+     "filers": [
+      {
+       "name": "AMAZON COM INC",
+       "cik": "1018724"
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "total_13dg_since": 8
+  }
+ },
+ "filers": [
+  {
+   "cik": "102909",
+   "name": "VANGUARD GROUP INC",
+   "filings": 7
+  },
+  {
+   "cik": "2100119",
+   "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+   "filings": 5
+  },
+  {
+   "cik": "1018724",
+   "name": "AMAZON COM INC",
+   "filings": 5
+  },
+  {
+   "cik": "1045810",
+   "name": "NVIDIA CORP",
+   "filings": 4
+  },
+  {
+   "cik": "1494730",
+   "name": "Musk Elon",
+   "filings": 3
+  },
+  {
+   "cik": "2012383",
+   "name": "BlackRock, Inc.",
+   "filings": 1
+  },
+  {
+   "cik": "1043298",
+   "name": "BEZOS JEFFREY P",
+   "filings": 1
+  }
+ ],
+ "blackrock_filers": [
+  {
+   "cik": "2012383",
+   "name": "BlackRock, Inc.",
+   "filings": 1
+  }
+ ]
+}
