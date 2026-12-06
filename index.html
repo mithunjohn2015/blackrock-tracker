@@ -30,7 +30,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:15px;white-space:nowrap}
 .hide{display:none}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker</h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v5</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -155,16 +155,20 @@ const DEF_FUNDS='IVV:239726, IWM:239710';
 const fundsOf=()=>{let t=DEF_FUNDS;try{t=localStorage.getItem('brt.funds')||DEF_FUNDS}catch(e){}
  return t.split(',').map(x=>x.trim().split(':')).filter(a=>a[0]&&/^\d+$/.test((a[1]||'').trim())).map(a=>[a[0].trim().toUpperCase(),a[1].trim()])};
 const fundUrl=id=>`https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=${id}&component=fundDownload&userType=individual`;
+let FETCH_TIMEOUT=25000;
 async function refreshAll(silent){const msg=$('#aMsg'),links=$('#aLinks'),out=[],blocked=[];
- if(!silent)msg.textContent='Downloading…';
- for(const [etf,id] of fundsOf()){
-  try{const r=await fetch(fundUrl(id),{credentials:'omit'});if(!r.ok)throw new Error('HTTP '+r.status);
-   const t=await r.text();out.push('✓ '+addSnap(etf,t,etf))}
-  catch(e){if(e instanceof TypeError){blocked.push([etf,id]);out.push('✗ '+etf+': the browser was not allowed to read the download')}
-   else out.push('✗ '+etf+': '+e.message)}}
+ msg.textContent='Downloading… (started '+new Date().toLocaleTimeString()+')';links.innerHTML='';
+ for(const [etf,id] of fundsOf()){let t='',ct='';
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),FETCH_TIMEOUT);
+   let r;try{r=await fetch(fundUrl(id),{credentials:'omit',signal:ac.signal})}finally{clearTimeout(to)}
+   ct=r.headers.get('content-type')||'';if(!r.ok)throw new Error('HTTP '+r.status);
+   t=await r.text();out.push('✓ '+addSnap(etf,t,etf))}
+  catch(e){if(e.name==='AbortError')out.push('✗ '+etf+': timed out after '+FETCH_TIMEOUT/1000+'s');
+   else if(e instanceof TypeError){blocked.push([etf,id]);out.push('✗ '+etf+': the browser was not allowed to read the download')}
+   else out.push('✗ '+etf+': '+e.message+(t?` (got ${t.length} chars, ${ct||'no type'}: “${t.replace(/\s+/g,' ').slice(0,120).replace(/</g,'&lt;')}”)`:''))}}
  try{localStorage.setItem('brt.lastAuto',String(Date.now()))}catch(e){}
  saveFlows();save();flowsRender();refresh();
- msg.innerHTML=out.join('<br>');
+ msg.innerHTML='<span class="mut">Last attempt '+new Date().toLocaleString()+':</span><br>'+out.join('<br>');
  links.innerHTML=blocked.length?'<p class="mut">Open the download link, save the file, then pick it under “iShares CSV or .xls file(s)” above:</p>'+blocked.map(([e,id])=>`<a href="${fundUrl(id)}" target="_blank" rel="noopener">Download ${e} file</a>`).join(''):''}
 $('#aGo').onclick=()=>{try{localStorage.setItem('brt.funds',$('#aFunds').value)}catch(e){}refreshAll(false)};
 $('#aAuto').onchange=()=>{try{localStorage.setItem('brt.auto',$('#aAuto').checked?'1':'0')}catch(e){}};
