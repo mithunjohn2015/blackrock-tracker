@@ -73,6 +73,8 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     for f in filings:  # also learn CUSIPs from the 13G filings we already read
         if f.get("watch") and f.get("cusip"):
             cusips.setdefault(f["watch"], set()).add(f["cusip"])
+    for t, v in (cfg.get("watch_cusip") or {}).items():
+        cusips[t] = set(v)  # an explicit override replaces anything learned automatically
     watch = set(cfg.get("watch") or {})
     cusips = {t: c for t, c in cusips.items() if t in watch}
     for t in list(tick):
@@ -117,6 +119,10 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             for t in need_names:
                 key = norm_name(titles[t])
                 cand = idx.get(key)
+                if not cand and key:  # e.g. "asml" vs "asml hldg": a unique name starting with ours
+                    starts = [k for k in idx if k.startswith(key + " ")]
+                    if len(starts) == 1:
+                        cand = idx[starts[0]]
                 if cand:
                     cu = max(cand, key=cand.get)
                     if cusips.get(t) != {cu}:
