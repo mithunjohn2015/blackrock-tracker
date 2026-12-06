@@ -269,6 +269,12 @@ def main(data_dir="data"):
     fetch_etfs(cfg, data_dir, errors)
     build_index(data_dir)
     info = fetch_filings(cfg, data_dir, errors) or {}
+    try:
+        import f13
+        flist = json.load(open(os.path.join(data_dir, "filings.json")))
+        info.update(f13.run(cfg, flist, data_dir, errors))
+    except Exception as e:
+        errors.append(f"13F: {e}")
     write_json(os.path.join(data_dir, "status.json"), {"updated": date.today().isoformat(), "errors": errors, **info})
 
 
