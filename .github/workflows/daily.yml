@@ -1,0 +1,27 @@
+name: Daily BlackRock data
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"   # weekdays 23:30 UTC, after US close/iShares update
+  workflow_dispatch: {}        # lets you run it manually from the Actions tab
+permissions:
+  contents: write
+concurrency: daily-data
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Fetch data
+        env:
+          # Optional repo secret, e.g. "Your Name you@example.com" (SEC asks for a contact)
+          TRACKER_CONTACT: ${{ secrets.TRACKER_CONTACT || 'blackrock-tracker github-actions' }}
+        run: python scripts/fetch.py data
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Update data $(date -u +%F)"
+          git push

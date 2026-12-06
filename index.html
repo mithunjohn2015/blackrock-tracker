@@ -50,7 +50,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
   <h2>Add a daily holdings snapshot</h2>
   <p class="mut">On the iShares fund page tap <b>Download holdings</b> (CSV, opens in browser/Files), then pick it here. Do this daily; changes appear once you have two dates. Several files at once is fine.</p>
   <label>ETF ticker (auto-read from filename if blank)</label><input id="iTick" placeholder="IVV" autocapitalize="characters">
-  <label>CSV file(s)</label><input id="iFile" type="file" accept=".csv,text/csv,text/plain" multiple>
+  <label>CSV file(s) — select several; they import as soon as you pick them</label><input id="iFile" type="file" accept=".csv,text/csv,text/plain" multiple>
   <label>…or paste CSV text</label><textarea id="iPaste" rows="4"></textarea>
   <button class="btn" id="iGo">Import</button><div class="msg" id="iMsg"></div>
  </div>
@@ -71,6 +71,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 </section>
 
 <section id="src" class="hide">
+ <div class="card links"><h2>Latest BlackRock 13D/13G filings (automatic)</h2><div id="autoF"></div></div>
  <div class="card links">
   <h2>Faster signals (open in browser)</h2>
   <p class="mut">Live loading from SEC/iShares isn't possible inside a web page (those sites block it), so these open the official pages.</p>
@@ -123,6 +124,7 @@ function parseIshares(text){
 function guessEtf(name,text){const m=(name||'').match(/([A-Za-z]{2,5})[_\- .]/);if(m)return m[1].toUpperCase();
  const t=text.split(/\r?\n/)[0]||'';return t.replace(/[^A-Za-z ]/g,'').split(' ').pop().toUpperCase()}
 function addSnap(etf,text,fname){const p=parseIshares(text);mem[etf]=mem[etf]||{};mem[etf][p.asOf]=p.rows;return `${etf} ${p.asOf}: ${p.rows.length} holdings`}
+$('#iFile').onchange=()=>{if($('#iFile').files.length)$('#iGo').click()};
 $('#iGo').onclick=async()=>{const msgs=[];const tk=$('#iTick').value.trim().toUpperCase();
  try{for(const f of $('#iFile').files){const t=await f.text();msgs.push('✓ '+addSnap(tk||guessEtf(f.name,t),t,f.name))}
   const pt=$('#iPaste').value.trim();if(pt){if(!tk)throw new Error('Enter the ETF ticker for pasted text');msgs.push('✓ '+addSnap(tk,pt))}
@@ -130,12 +132,24 @@ $('#iGo').onclick=async()=>{const msgs=[];const tk=$('#iTick').value.trim().toUp
   if(!save())msgs.push('⚠ Could not save to browser storage (private mode?). Data lasts only until you close this page — use Backup.')
  }catch(e){msgs.push('✗ '+e.message)}
  $('#iMsg').innerHTML=msgs.join('<br>');$('#iFile').value='';$('#iPaste').value='';refresh()};
+let remote={},cache={},filingsData=[],status=null;
+const allDates=e=>[...new Set([...Object.keys(mem[e]||{}),...(remote[e]||[])])].sort();
+const allEtfs=()=>[...new Set([...Object.keys(mem),...Object.keys(remote)])].sort();
+async function getSnap(e,d){if(mem[e]&&mem[e][d])return mem[e][d];const k=e+'|'+d;if(cache[k])return cache[k];
+ const r=await fetch(`data/${e}/${d}.json`);if(!r.ok)throw new Error('missing '+d);return cache[k]=(await r.json()).rows}
+async function loadRemote(){const j=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
+ remote=(await j('data/index.json'))||{};filingsData=(await j('data/filings.json'))||[];status=await j('data/status.json');refresh();renderFilings()}
+const ageDays=d=>Math.floor((Date.now()-new Date(d+'T12:00:00'))/864e5);
+function renderFilings(){const el=$('#autoF');if(!el)return;
+ el.innerHTML=(status?`<p class="mut">Auto-updated ${status.updated}${status.errors&&status.errors.length?' · ⚠ '+status.errors.length+' source(s) failed last run':''}</p>`:'')+
+ (filingsData.length?filingsData.slice(0,25).map(f=>`<a href="${f.url}" target="_blank" rel="noopener"><b>${(f.subject||'Unknown company').replace(/</g,'&lt;')}</b><br><span class="mut">${f.form} · filed ${f.filed}</span></a>`).join(''):'<p class="mut">No automatic filings yet (the daily job fills this in).</p>')}
 function refresh(){
- const etfs=Object.keys(mem).sort();
- $('#iList').innerHTML=etfs.length?etfs.map(e=>`<b>${e}</b>: ${Object.keys(mem[e]).sort().join(', ')}`).join('<br>'):'None yet.';
+ const etfs=allEtfs();
+ $('#iList').innerHTML=etfs.length?etfs.map(e=>{const ds=allDates(e),last=ds[ds.length-1],a=ageDays(last);
+  return `<b>${e}</b>: latest ${last} ${a>4?`<span class="SELL">⚠ ${a} days old</span>`:'<span class="BUY">✓</span>'}${(remote[e]||[]).length?' · auto':''} · ${ds.length} snapshots`}).join('<br>'):'None yet.';
  const cur=$('#dEtf').value;$('#dEtf').innerHTML=etfs.map(e=>`<option>${e}</option>`).join('')||'<option value="">(none)</option>';
  if(etfs.includes(cur))$('#dEtf').value=cur;dates();}
-function dates(){const e=$('#dEtf').value,ds=e&&mem[e]?Object.keys(mem[e]).sort():[];
+function dates(){const e=$('#dEtf').value,ds=e?allDates(e):[];
  const o=ds.map(d=>`<option>${d}</option>`).join('');$('#dFrom').innerHTML=o;$('#dTo').innerHTML=o;
  if(ds.length>1){$('#dFrom').value=ds[ds.length-2];$('#dTo').value=ds[ds.length-1]}render()}
 const fmt=n=>Math.round(n).toLocaleString();
@@ -145,11 +159,13 @@ function diff(a,b){const A=new Map(a.map(r=>[r[0]+'|'+r[1],r])),B=new Map(b.map(
   let px=n&&n[3]&&ns?n[3]/ns:(o&&o[3]&&os?o[3]/os:null);const r=n||o;
   out.push({t:r[0],name:r[1],st:!o?'NEW':!n?'EXITED':d>0?'BUY':'SELL',os,ns,delta:d,pct:os?d/os*100:null,value:px==null?null:d*px})}
  return out}
-function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo').value,out=$('#dOut');
- if(!e||!mem[e]){out.innerHTML='<div class="card mut">No data yet. Go to <b>Import</b> and add an iShares holdings CSV. Add another on a different day to see changes.</div>';return}
- if(Object.keys(mem[e]).length<2){out.innerHTML='<div class="card mut">Only one snapshot stored. Import another date to compare.</div>';return}
+async function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo').value,out=$('#dOut');
+ if(!e||!allDates(e).length){out.innerHTML='<div class="card mut">No data yet. Go to <b>Import</b> and add an iShares holdings CSV. Add another on a different day to see changes.</div>';return}
+ if(allDates(e).length<2){out.innerHTML='<div class="card mut">Only one snapshot stored. Import another date to compare.</div>';return}
  if(f>=t){out.innerHTML='<div class="card mut">Pick a From date earlier than To.</div>';return}
- let d=diff(mem[e][f],mem[e][t]);const all=d;
+ let A,B;try{[A,B]=await Promise.all([getSnap(e,f),getSnap(e,t)])}catch(err){out.innerHTML='<div class="card mut">Could not load that date ('+err.message+'). Check your connection.</div>';return}
+ if(e!=$('#dEtf').value||f!=$('#dFrom').value||t!=$('#dTo').value)return;
+ let d=diff(A,B);const all=d;
  const flt=$('#dFilt').value,q=$('#dQ').value.trim().toLowerCase(),s=$('#dSort').value;
  if(flt)d=d.filter(x=>x.st==flt);const mn=Number($('#dMin').value);if(mn)d=d.filter(x=>Math.abs(x.value||0)>=mn);if(q)d=d.filter(x=>x.t.toLowerCase().includes(q)||x.name.toLowerCase().includes(q));
  d.sort((x,y)=>Math.abs(y[s]??0)-Math.abs(x[s]??0));
@@ -184,6 +200,6 @@ $('#bShow').onclick=()=>{$('#bBox').value=JSON.stringify(mem)};
 $('#bCopy').onclick=async()=>{const s=JSON.stringify(mem);$('#bBox').value=s;try{await navigator.clipboard.writeText(s);$('#bMsg').textContent='Copied.'}catch(e){$('#bBox').select();$('#bMsg').textContent='Copy blocked — long-press the box and copy manually.'}};
 $('#bLoad').onclick=()=>{try{const o=JSON.parse($('#bBox').value);for(const e in o)mem[e]=Object.assign(mem[e]||{},o[e]);save();refresh();$('#bMsg').textContent='Restored.'}catch(e){$('#bMsg').textContent='Invalid data.'}};
 $('#bClear').onclick=()=>{if($('#bClear').dataset.arm){mem={};save();refresh();$('#bClear').textContent='Delete all data';delete $('#bClear').dataset.arm}else{$('#bClear').dataset.arm=1;$('#bClear').textContent='Tap again to confirm delete'}};
-load();refresh();
+load();refresh();loadRemote();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
