@@ -80,6 +80,9 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
     for t in list(tick):
         if t not in watch:
             del tick[t]  # no longer watched
+    for t, e in tick.items():  # keep an ID found by name once it has produced real holdings
+        if t in watch and e.get("cusip_source") == "matched by company name" and e.get("cusips") and any(q["shares"] > 0 for q in e.get("quarters", [])) and t not in (cfg.get("watch_cusip") or {}):
+            cusips[t] = set(e["cusips"])
     wanted = {c: t for t, cs in cusips.items() for c in cs}
     titles = cfg.get("_titles") or {}
     # no security ID yet, or the ID we have never shows up as a holding: match by company name instead
