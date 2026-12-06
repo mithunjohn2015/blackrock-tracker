@@ -14,8 +14,8 @@
 @media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#e8eaee;--mut:#9aa1ad;--line:#2a2e37;--buy:#3ecf8e;--sell:#ff6b5e;--acc:#7aa2ff}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px 40px;max-width:720px;margin:auto}
 h1{font-size:19px;margin:6px 0 10px}h2{font-size:15px;margin:0 0 8px}
-nav{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
-nav button{flex:1;min-width:0;padding:10px 2px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+nav button{flex:1 0 auto;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:13px}
 nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .mut{color:var(--mut);font-size:13px}label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
@@ -30,8 +30,8 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .sum{display:flex;gap:8px;margin-bottom:10px}.sum div{flex:1;background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sum b{display:block;font-size:15px;white-space:nowrap}
 .hide{display:none}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v6</span></h1>
-<nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v7</span></h1>
+<nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
  <div class="card">
@@ -68,6 +68,13 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
   <p class="mut">Net creations (+) / redemptions (−): the change in shares outstanding × NAV. This is where investor money is moving into or out of the fund. Import the iShares <b>.xls</b> file (Import tab) to load years of history.</p>
   <label>ETF</label><select id="fEtf"></select></div>
  <div id="fSum"></div>
+</section>
+
+<section id="cmp" class="hide">
+ <div class="card"><h2>Look up a company</h2>
+  <p class="mut">Type a ticker or name (NVDA, TSLA, apple…). Shows BlackRock fund holdings and their change, 13D/13G stake filings, and 13F quarterly shares, from whatever data you've loaded.</p>
+  <input id="cQ" placeholder="e.g. NVDA" autocapitalize="characters" autocomplete="off"></div>
+ <div id="cOut"></div>
 </section>
 
 <section id="f13" class="hide">
@@ -200,9 +207,17 @@ async function getSnap(e,d){if(mem[e]&&mem[e][d])return mem[e][d];const k=e+'|'+
 async function loadRemote(){const j=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
  remote=(await j('data/index.json'))||{};filingsData=(await j('data/filings.json'))||[];status=await j('data/status.json');refresh();renderFilings()}
 const ageDays=d=>Math.floor((Date.now()-new Date(d+'T12:00:00'))/864e5);
+let onlyUp=false;
+const stakeTxt=f=>f.shares!=null||f.pct!=null?`${f.shares!=null?fmt(f.shares)+' shares':''}${f.shares!=null&&f.pct!=null?' · ':''}${f.pct!=null?f.pct+'%':''}`:'stake not read';
+const dirTxt=f=>f.dir==='up'?`<span class="tag BUY">▲ INCREASED</span>`:f.dir==='down'?`<span class="tag SELL">▼ REDUCED</span>`:f.dir==='first'?`<span class="tag" style="color:var(--mut)">FIRST SEEN</span>`:'';
+const prevTxt=f=>f.prev_pct!=null||f.prev_shares!=null?` · was ${f.prev_shares!=null?fmt(f.prev_shares)+' sh':''}${f.prev_shares!=null&&f.prev_pct!=null?' / ':''}${f.prev_pct!=null?f.prev_pct+'%':''}`:'';
+function filingRow(f){return `<a href="${f.url}" target="_blank" rel="noopener" style="${f.dir==='up'?'border-left:4px solid var(--buy);padding-left:8px;background:rgba(10,125,79,.08)':''}"><b>${(f.subject||'Unknown company').replace(/</g,'&lt;')}</b>${dirTxt(f)}<br><span>${stakeTxt(f)}${prevTxt(f)}</span><br><span class="mut">${f.form} · filed ${f.filed}</span></a>`}
 function renderFilings(){const el=$('#autoF');if(!el)return;
- el.innerHTML=(status?`<p class="mut">Auto-updated ${status.updated}${status.errors&&status.errors.length?' · ⚠ '+status.errors.length+' source(s) failed last run':''}</p>`:'')+
- (filingsData.length?filingsData.slice(0,25).map(f=>`<a href="${f.url}" target="_blank" rel="noopener"><b>${(f.subject||'Unknown company').replace(/</g,'&lt;')}</b><br><span class="mut">${f.form} · filed ${f.filed}</span></a>`).join(''):'<p class="mut">No automatic filings yet (the daily job fills this in).</p>')}
+ const ups=filingsData.filter(f=>f.dir==='up').length,list=onlyUp?filingsData.filter(f=>f.dir==='up'):filingsData;
+ el.innerHTML=(status?`<p class="mut">Auto-updated ${status.updated}${status.errors&&status.errors.length?' · ⚠ '+status.errors.length+' source(s) failed last run':''}${status.with_stake!=null?` · stake read for ${status.with_stake}/${status.filings} filings`:''}</p>`:'')+
+ `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyUp" style="width:auto" ${onlyUp?'checked':''}> Only show increases (${ups})</label>`+
+ (list.length?list.slice(0,40).map(filingRow).join(''):`<p class="mut">${filingsData.length?'No increases found yet.':'No automatic filings yet (the daily job fills this in).'}</p>`);
+ const c=$('#onlyUp');if(c)c.onchange=()=>{onlyUp=c.checked;renderFilings()}}
 function refresh(){
  const etfs=allEtfs();
  $('#iList').innerHTML=etfs.length?etfs.map(e=>{const ds=allDates(e),last=ds[ds.length-1],a=ageDays(last);
@@ -229,6 +244,30 @@ function flowsRender(){const etfs=Object.keys(flows).sort(),sel=$('#fEtf'),cur=s
  <div class="mut">Positive = net creations (investor inflows). Approximate: Δ shares × NAV.</div></div>
  <div class="card">`+rows.slice(-40).reverse().map(r=>`<div class="item"><div><span class="tk">${r.date}</span><div class="nm">${fmt(r.so)} shares out</div></div><div class="r ${r.d>=0?'BUY':'SELL'}"><b>${r.d>=0?'+':'−'}${fmt(Math.abs(r.d))} sh</b><div class="mut">${money(r.v)}</div></div></div>`).join('')+'</div>'}
 $('#fEtf').onchange=flowsRender;
+let last13F=null;
+const normN=t=>(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(inc|corp|corporation|co|company|ltd|plc|holdings|group|the|class|com|new|de)\b/g,' ').replace(/\s+/g,' ').trim();
+async function company(){const raw=$('#cQ').value.trim(),q=raw.toLowerCase(),out=$('#cOut');if(q.length<2){out.innerHTML='';return}
+ const html=[];let names=new Set();
+ // 1) fund holdings
+ for(const e of allEtfs()){const ds=allDates(e);if(!ds.length)continue;let A=null,B;
+  try{B=await getSnap(e,ds[ds.length-1]);if(ds.length>1)A=await getSnap(e,ds[ds.length-2])}catch(x){continue}
+  const hit=B.filter(r=>r[0].toLowerCase()===q||(q.length>=3&&r[1].toLowerCase().includes(q)));
+  for(const r of hit.slice(0,3)){names.add(normN(r[1]));const o=A&&A.find(x=>x[0]===r[0]&&x[1]===r[1]);const d=o?r[2]-o[2]:null;
+   html.push(`<div class="item"><div><span class="tk">${e}</span> holds <b>${r[0]}</b><div class="nm">${r[1].replace(/</g,'&lt;')} · as of ${ds[ds.length-1]}</div></div><div class="r"><b>${fmt(r[2])} sh</b><div class="${d>0?'BUY':d<0?'SELL':'mut'}">${d==null?'(one snapshot only)':(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' since '+ds[ds.length-2]}</div></div></div>`)}}
+ const sec=(t,b,note)=>`<div class="card"><h2>${t}</h2>${b||'<p class="mut">Nothing found.</p>'}${note?`<p class="mut">${note}</p>`:''}</div>`;
+ let h='';
+ h+=sec('Fund holdings (iShares)',html.join(''),'Shares held by each loaded iShares fund. For index funds the change mostly reflects investor flows, not BlackRock\'s own view.');
+ // 2) filings
+ const keys=[...names].filter(Boolean);if(!keys.length)keys.push(normN(raw));
+ const fl=filingsData.filter(f=>{const n=normN(f.subject);return n&&keys.some(k=>k&&(n.includes(k)||k.includes(n)))}).sort((a,b)=>a.filed<b.filed?1:-1);
+ h+=sec('13D/13G stake filings',fl.map(filingRow).join(''),'Total BlackRock holding at the filing date, with up/down versus its previous filing. Only filings the daily job has collected appear.');
+ // 3) 13F
+ let f13='';if(last13F){const find=m=>[...m.values()].filter(r=>keys.some(k=>k&&normN(r[1]).includes(k)));
+  const a=find(new Map(last13F.A.map(r=>[r[0],r]))),b=find(new Map(last13F.B.map(r=>[r[0],r])));
+  const A=new Map(a.map(r=>[r[0],r]));f13=b.map(r=>{const o=A.get(r[0]);const d=o?r[2]-o[2]:r[2];return `<div class="item"><div><b>${r[1].replace(/</g,'&lt;')}</b><div class="nm">CUSIP ${r[0]}</div></div><div class="r"><b>${fmt(r[2])} sh</b><div class="${d>0?'BUY':d<0?'SELL':'mut'}">${o?(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' vs older quarter':'new position'}</div></div></div>`}).join('')}
+ h+=sec('13F (quarterly, whole BlackRock)',f13||(last13F?'':'<p class="mut">Load two 13F files in the 13F tab first.</p>'),'The real share count BlackRock held at quarter end, across all its funds.');
+ out.innerHTML=h}
+$('#cQ').oninput=company;
 async function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo').value,out=$('#dOut');
  if(!e||!allDates(e).length){out.innerHTML='<div class="card mut">No data yet. Go to <b>Import</b> and add an iShares holdings CSV. Add another on a different day to see changes.</div>';return}
  if(allDates(e).length<2){out.innerHTML='<div class="card mut">Only one snapshot stored. Import another date to compare.</div>';return}
@@ -246,7 +285,7 @@ async function render(){const e=$('#dEtf').value,f=$('#dFrom').value,t=$('#dTo')
  <div class="r ${x.delta>0?'BUY':'SELL'}"><b>${x.delta>0?'+':'−'}${fmt(Math.abs(x.delta))} sh</b><div class="mut">${x.pct==null?'new':(x.pct>0?'+':'')+x.pct.toFixed(2)+'%'} · ${money(x.value)}</div></div></div>`).join('')+'</div>'}
 ['dEtf'].forEach(i=>$('#'+i).onchange=dates);['dFrom','dTo','dSort','dFilt','dMin'].forEach(i=>$('#'+i).onchange=render);$('#dQ').oninput=render;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
- ['diff','imp','flw','f13','src','bak'].forEach(s=>$('#'+s).classList.toggle('hide',s!=b.dataset.t))});
+ ['diff','imp','flw','cmp','f13','src','bak'].forEach(s=>$('#'+s).classList.toggle('hide',s!=b.dataset.t))});
 function parse13F(xml){const d=new DOMParser().parseFromString(xml,'text/xml');
  if(d.getElementsByTagName('parsererror').length)throw new Error('Not valid XML');
  const g=(el,n)=>{const x=[...el.getElementsByTagName('*')].find(e=>e.localName==n);return x?x.textContent.trim():''};
@@ -257,7 +296,7 @@ function parse13F(xml){const d=new DOMParser().parseFromString(xml,'text/xml');
   if(e){e[2]+=sh;e[3]+=v}else m.set(k,[k,g(t,'nameOfIssuer'),sh,v])}
  return [...m.values()]}
 $('#fGo').onclick=async()=>{const o=$('#fOld').files[0],n=$('#fNew').files[0],msg=$('#fMsg');
- try{if(!o||!n)throw new Error('Choose both files');const A=parse13F(await o.text()),B=parse13F(await n.text());
+ try{if(!o||!n)throw new Error('Choose both files');const A=parse13F(await o.text()),B=parse13F(await n.text());last13F={A,B};
   let d=diff(A,B);const all=d,mn=Number($('#fMin').value),s=$('#fSort').value;
   if(mn)d=d.filter(x=>Math.abs(x.value||0)>=mn);d.sort((x,y)=>Math.abs(y[s]??0)-Math.abs(x[s]??0));
   const c=k=>all.filter(x=>x.st==k).length;msg.textContent=`${A.length} → ${B.length} positions`;

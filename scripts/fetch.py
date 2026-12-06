@@ -65,7 +65,75 @@ def build_index(data_dir):
     write_json(os.path.join(data_dir, "index.json"), idx)
 
 
-def fetch_filings(cfg, data_dir, errors, days=90, max_new=30):
+
+def _num(x):
+    try:
+        return float(str(x).replace(",", "").replace("%", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_doc(text):
+    """Pull BlackRock's stake out of a Schedule 13G/13D document (EDGAR XML, or older HTML/text)."""
+    def tag(pat):
+        m = re.search(r"<(?:\w+:)?(?:%s)\b[^>]*>\s*([^<]+?)\s*</" % pat, text, re.I)
+        return m.group(1) if m else None
+    pct = _num(tag(r"classPercent|percentOfClass|percentClass\w*"))
+    sh = _num(tag(r"\w*aggregate\w*(?:shares|amount)\w*"))
+    issuer = tag(r"issuerName")
+    icik = tag(r"issuerCik")
+    if pct is None or sh is None:  # older text/HTML filings
+        plain = unescape(re.sub(r"<[^>]+>", " ", text))
+        if pct is None:
+            m = re.search(r"percent of class[^0-9]{0,250}?([0-9]+(?:\.[0-9]+)?)\s*%", plain, re.I | re.S)
+            pct = _num(m.group(1)) if m else None
+        if sh is None:
+            m = re.search(r"aggregate amount beneficially owned[^0-9]{0,250}?([0-9][0-9,]*)", plain, re.I | re.S)
+            sh = _num(m.group(1)) if m else None
+    return dict(pct=pct, shares=sh, issuer=issuer, icik=(icik or "").lstrip("0") or None)
+
+
+def enrich(f, notes):
+    """Fetch the filing's main document and record the stake size."""
+    f["tried"] = True
+    doc = re.sub(r"^xsl[^/]*/", "", f.get("doc") or "")  # raw XML instead of the rendered page
+    if not doc:
+        return
+    url = f"https://www.sec.gov/Archives/edgar/data/{int(f['cik'])}/{f['accession'].replace('-', '')}/{doc}"
+    try:
+        d = parse_doc(tracker.http_get(url).decode("utf-8", "replace"))
+    except Exception as e:
+        notes.append(f"{f['accession']}: {e}"); return
+    if d["pct"] is None and d["shares"] is None:
+        notes.append(f"{f['accession']}: no stake found in {doc}")
+    f.update({k: v for k, v in d.items() if v is not None})
+    if d["issuer"] and not f.get("subject"):
+        f["subject"] = d["issuer"]
+
+
+def issuer_key(f):
+    return f.get("icik") or re.sub(r"[^a-z0-9]", "", (f.get("subject") or "").lower()) or None
+
+
+def add_direction(filings):
+    """Compare each filing with BlackRock's previous filing for the same company."""
+    last = {}
+    for f in sorted(filings, key=lambda x: (x["filed"], x["accession"])):
+        k = issuer_key(f)
+        f.pop("dir", None); f.pop("prev_pct", None); f.pop("prev_shares", None)
+        if k is None or (f.get("pct") is None and f.get("shares") is None):
+            continue
+        prev = last.get(k)
+        if prev is None:
+            f["dir"] = "first"
+        else:
+            f["prev_pct"], f["prev_shares"] = prev.get("pct"), prev.get("shares")
+            a, b = (f.get("shares"), prev.get("shares")) if f.get("shares") is not None and prev.get("shares") is not None else (f.get("pct"), prev.get("pct"))
+            f["dir"] = "same" if a is None or b is None or a == b else "up" if a > b else "down"
+        last[k] = f
+
+
+def fetch_filings(cfg, data_dir, errors, days=400, max_new=80, max_enrich=80):
     path = os.path.join(data_dir, "filings.json")
     known = {f["accession"]: f for f in (json.load(open(path)) if os.path.exists(path) else [])}
     since = (date.today() - timedelta(days=days)).isoformat()
@@ -81,8 +149,16 @@ def fetch_filings(cfg, data_dir, errors, days=90, max_new=30):
                 known[f["accession"]] = f
         except Exception as e:
             errors.append(f"filings {cik}: {e}"); print(f"filings {cik}: FAILED {e}", file=sys.stderr)
-    out = sorted(known.values(), key=lambda f: f["filed"], reverse=True)[:300]
-    write_json(path, out); print(f"filings: {new} new, {len(out)} kept")
+    notes, todo = [], [f for f in known.values() if not f.get("tried")]
+    todo.sort(key=lambda f: f["filed"], reverse=True)
+    for f in todo[:max_enrich]:
+        enrich(f, notes); time.sleep(0.2)
+    out = sorted(known.values(), key=lambda f: f["filed"], reverse=True)[:1500]
+    add_direction(out)
+    write_json(path, out)
+    got = sum(1 for f in out if f.get("pct") is not None or f.get("shares") is not None)
+    print(f"filings: {new} new, {len(out)} kept, {got} with stake data, {len(notes)} notes")
+    return {"filings": len(out), "with_stake": got, "notes": notes[:5]}
 
 
 def main(data_dir="data"):
@@ -90,8 +166,8 @@ def main(data_dir="data"):
     errors = []
     fetch_etfs(cfg, data_dir, errors)
     build_index(data_dir)
-    fetch_filings(cfg, data_dir, errors)
-    write_json(os.path.join(data_dir, "status.json"), {"updated": date.today().isoformat(), "errors": errors})
+    info = fetch_filings(cfg, data_dir, errors) or {}
+    write_json(os.path.join(data_dir, "status.json"), {"updated": date.today().isoformat(), "errors": errors, **info})
 
 
 if __name__ == "__main__":

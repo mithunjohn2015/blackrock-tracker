@@ -208,7 +208,9 @@ def parse_submissions(js, forms, since):
         filed = rec["filingDate"][i]
         if form.upper() in forms and filed >= since:
             acc = rec["accessionNumber"][i]
+            docs = rec.get("primaryDocument", [])
             out.append(dict(accession=acc, cik=cik, form=form, filed=filed,
+                            doc=docs[i] if i < len(docs) else "",
                             url=f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}-index.htm"))
     return out
 
