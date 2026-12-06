@@ -80,7 +80,8 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
             del tick[t]  # no longer watched
     wanted = {c: t for t, cs in cusips.items() for c in cs}
     titles = cfg.get("_titles") or {}
-    need_names = {t for t in watch if not cusips.get(t) and titles.get(t)}  # no security ID yet: match by company name
+    # no security ID yet, or the ID we have never shows up as a holding: match by company name instead
+    need_names = {t for t in watch if titles.get(t) and (not cusips.get(t) or (tick.get(t, {}).get("quarters") and not any(q["shares"] > 0 for q in tick[t]["quarters"])))}
     for t in watch:
         e = tick.setdefault(t, {"quarters": []}); e["cusips"] = sorted(cusips.get(t, []))
     seen = set(state.get("seen", []))
@@ -114,10 +115,16 @@ def run(cfg, filings, data_dir, errors, since="2024-01-01"):
                     for cu, sh in d.items():
                         idx.setdefault(k, {})[cu] = idx.get(k, {}).get(cu, 0.0) + sh
             for t in need_names:
-                cand = idx.get(norm_name(titles[t]))
+                key = norm_name(titles[t])
+                cand = idx.get(key)
                 if cand:
                     cu = max(cand, key=cand.get)
+                    if cusips.get(t) != {cu}:
+                        tick[t]["quarters"] = []  # redo every quarter with the corrected security ID
                     cusips[t] = {cu}; wanted[cu] = t; tick[t]["cusip_source"] = "matched by company name"
+                else:  # leave a hint so a failed match can be diagnosed
+                    first = key.split(" ")[0] if key else ""
+                    tick[t]["name_hint"] = {"looked_for": key, "similar": sorted(k for k in idx if first and k.startswith(first))[:4]}
         except Exception as e:
             errors.append(f"13F name match: {e}")
     for t in watch:
