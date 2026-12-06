@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tracker
 
 ISSUERS = {"NVDA": "1045810", "TSLA": "1318605", "AAPL": "320193", "MSFT": "789019", "AMZN": "1018724"}
-SINCE = "2024-12-01"
+SINCE = "2022-01-01"
 
 
 def listings(cik):
@@ -31,7 +31,7 @@ def parse_filers(header):
     return out
 
 
-def probe(issuers, per_issuer=40):
+def probe(issuers, per_issuer=80):
     res, filers = {}, {}
     for tick, cik in issuers.items():
         item = {"cik": cik, "name": None, "filings": [], "error": None}
