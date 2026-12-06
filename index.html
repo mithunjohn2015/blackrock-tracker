@@ -35,7 +35,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v15</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v16</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -231,11 +231,11 @@ function barPath(x,y0,y1,w,r){x=+x;y0=+y0;y1=+y1;w=+w;const up=y1<y0,h=Math.abs(
  return up?`M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}V${y0}Z`:`M${x},${y0}V${y1-r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1-r}V${y0}Z`}
 function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<p class="mut">Need at least two quarters to draw a chart.</p>';
  const W=360,L=46,R=14,n=s.length,slot=(W-L-R)/n,X=i=>L+slot*(i+.5);
- const step=n>12?3:n>6?2:1,xl=s.map((_,i)=>i).filter(i=>(n-1-i)%step===0);
+ const step=n>14?2:1,xl=s.map((_,i)=>i).filter(i=>(n-1-i)%step===0);
  const vgrid=(y1,y2)=>s.map((_,i)=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${y1}" y2="${y2}" stroke="var(--line)" stroke-width="1"${xl.includes(i)?'':' opacity=".5"'}/>`).join('');
- const xLabels=(H,B)=>xl.map((i,k)=>`<text x="${X(i)}" y="${H-B+14}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="ax">${qShort(s[i].p)}</text>`).join('');
+ const xLabels=(H,B)=>xl.map((i,k)=>{const m=s[i].p.match(/^(\d{4})-(\d\d)/),q=m?'Q'+Math.ceil(m[2]/3):s[i].p,yr=m?'’'+m[1].slice(2):'',showY=i===0||i===n-1||q==='Q1'||k===0;return `<text x="${X(i).toFixed(1)}" y="${H-B+13}" text-anchor="middle" class="ax">${q}</text>`+(showY&&yr?`<text x="${X(i).toFixed(1)}" y="${H-B+25}" text-anchor="middle" class="ax">${yr}</text>`:'')}).join('');
  /* panel 1: shares held (line) */
- const H1=176,T1=14,B1=22,vals=s.map(x=>x.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad,tk=niceTicks(lo,hi,4);
+ const H1=190,T1=14,B1=34,vals=s.map(x=>x.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad,tk=niceTicks(lo,hi,4);
  const Y=v=>T1+(H1-T1-B1)*(1-(v-lo)/(hi-lo)),pts=s.map((x,i)=>[X(i),Y(x.adj)]);
  const line='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),yb=H1-B1;
  const splits=s.map((x,i)=>x.split?`<line x1="${(X(i)-slot/2).toFixed(1)}" x2="${(X(i)-slot/2).toFixed(1)}" y1="${T1}" y2="${yb}" stroke="var(--mut)" stroke-width="1" opacity=".55"/><text x="${(X(i)-slot/2+3).toFixed(1)}" y="${T1+9}" class="ax">${x.split>=1?x.split+':1':'1:'+Math.round(1/x.split)} split</text>`:'').join('');
@@ -252,7 +252,7 @@ function f13Chart(t,e){const s=adjSeries(e.quarters||[]);if(s.length<2)return '<
   ${xLabels(H1,B1)}
   <rect class="hit" x="${L}" y="0" width="${W-L-R}" height="${H1}" fill="transparent"/></svg>`;
  /* panel 2: change vs previous quarter (bars from a zero line) */
- const H2=124,T2=12,B2=22,pc=s.map(x=>x.pct).filter(v=>v!=null),m=Math.max(1,...pc.map(Math.abs)),y0=T2+(H2-T2-B2)/2,sc=(H2-T2-B2)/2/m*.86,bw=Math.min(24,slot-4);
+ const H2=136,T2=12,B2=34,pc=s.map(x=>x.pct).filter(v=>v!=null),m=Math.max(1,...pc.map(Math.abs)),y0=T2+(H2-T2-B2)/2,sc=(H2-T2-B2)/2/m*.86,bw=Math.min(24,slot-4);
  const lab=new Set([n-1]);let imx=-1,imn=-1;s.forEach((x,i)=>{if(x.pct==null)return;if(imx<0||x.pct>s[imx].pct)imx=i;if(imn<0||x.pct<s[imn].pct)imn=i});[imx,imn].forEach(i=>{if(i>=0&&Math.abs(s[i].pct)>=.05)lab.add(i)});
  const bars=s.map((x,i)=>{if(x.pct==null)return '';const y1=y0-x.pct*sc,up=x.pct>=0;
   return `<path class="bar" data-i="${i}" d="${barPath((X(i)-bw/2).toFixed(1),y0,y1.toFixed(1),bw,4)}" fill="${up?'var(--c-up)':'var(--c-down)'}"/>`+(lab.has(i)?`<text x="${X(i).toFixed(1)}" y="${(up?y1-5:y1+13).toFixed(1)}" text-anchor="middle" class="lb">${fpct(x.pct)}</text>`:'')}).join('');
@@ -277,7 +277,7 @@ function wireF13(root){root.querySelectorAll('.f13chart').forEach(el=>{
  const set=i=>{cur=Math.max(0,Math.min(n-1,i));const x=s[cur],cx=L+slot*(cur+.5);
   svgs.forEach(v=>{const xh=v.querySelector('.xh');xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('opacity','.7')});
   const hd=el.querySelector('.hd'),vals=s.map(q=>q.adj),mn=Math.min(...vals),mx=Math.max(...vals),pad=((mx-mn)||mx*.02||1)*.15,lo=Math.max(0,mn-pad),hi=mx+pad;
-  hd.setAttribute('cx',cx);hd.setAttribute('cy',14+(176-14-22)*(1-(x.adj-lo)/(hi-lo)));hd.setAttribute('opacity','1');
+  hd.setAttribute('cx',cx);hd.setAttribute('cy',14+(190-14-34)*(1-(x.adj-lo)/(hi-lo)));hd.setAttribute('opacity','1');
   el.querySelectorAll('.bar').forEach(b=>b.setAttribute('opacity',+b.dataset.i===cur?'1':'.6'));
   read.textContent='';const b=document.createElement('b');b.textContent=`${qShort(x.p)} · ${fmt(x.raw)} shares`;read.appendChild(b);
   const sp=document.createElement('span');sp.className='mut';sp.textContent=x.pct==null?' · first quarter shown':` · ${fpct(x.pct)} vs ${qShort(s[cur-1].p)}${x.split?' (stock split, adjusted)':''} · ${usd(x.value)}`;read.appendChild(sp)};
