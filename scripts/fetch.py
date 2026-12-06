@@ -147,7 +147,7 @@ def add_direction(filings):
                 groups.setdefault((key, f["filed"]), []).append(f)
     switch = {id(f) for g in groups.values() if any(zero_of(x) for x in g) and any(not zero_of(x) for x in g) for f in g if zero_of(f)}
     for f in sorted(filings, key=lambda x: (x["filed"], x["accession"])):
-        for k in ("dir", "prev_pct", "prev_shares", "new"):
+        for k in ("dir", "prev_pct", "prev_shares", "new", "split"):
             f.pop(k, None)
         if f.get("pct") is None and f.get("shares") is None:
             continue
@@ -169,6 +169,10 @@ def add_direction(filings):
         else:
             both_sh = f.get("shares") is not None and prev.get("shares") is not None
             a, b = (f["shares"], prev["shares"]) if both_sh else (f.get("pct"), prev.get("pct"))
+            if both_sh and f.get("pct") and prev.get("pct") and prev["shares"] and f["shares"]:
+                r_sh, r_pct = f["shares"] / prev["shares"], f["pct"] / prev["pct"]
+                if max(r_sh / r_pct, r_pct / r_sh) > 1.5:  # shares moved far more than the % stake: stock split
+                    a, b = f["pct"], prev["pct"]; f["split"] = True
             f["dir"] = "same" if a is None or b is None or a == b else "up" if a > b else "down"
             if f["dir"] == "up" and (prev.get("pct") == 0 or prev.get("shares") == 0):
                 f["new"] = True
