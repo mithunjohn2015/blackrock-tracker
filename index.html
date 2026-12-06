@@ -35,7 +35,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v16</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v17</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -290,7 +290,21 @@ function f13Rows(e,n){const s=adjSeries(e.quarters||[]).slice(-n);
 function f13Panel(t){const e=f13data&&f13data.tickers[t];if(!e)return '';const all=e.quarters||[];
  if(!all.length)return `<div class="card mut"><b>${esc(t)}</b>: no 13F quarters collected yet.</div>`;
  if(!all.some(x=>x.shares>0))return `<div class="card"><h2>${esc(t)} · BlackRock 13F</h2><p class="SELL">No position found in ${all.length} quarter(s). The security ID (CUSIP ${esc((e.cusips||[]).join(', ')||'unknown')}) probably doesn’t match the filings, so these numbers can’t be trusted yet.</p></div>`;
- return `<div class="card f13chart" data-t="${esc(t)}">${f13Chart(t,e)}<details><summary class="mut" style="cursor:pointer;margin-top:8px">Table of all quarters</summary>${f13Rows(e,40)}</details><p class="mut">Real shares held across all BlackRock funds at quarter end (SEC 13F). The chart rescales for stock splits; the table shows the raw filed numbers.${e.cusip_source?' Security ID '+esc(e.cusip_source)+'.':''}</p></div>`}
+ return `<div class="card f13chart" data-t="${esc(t)}">${f13Chart(t,e)}<details><summary class="mut" style="cursor:pointer;margin-top:8px">Table of all quarters</summary>${f13Rows(e,40)}</details>${f13NextHtml(1)}<p class="mut">Real shares held across all BlackRock funds at quarter end (SEC 13F). The chart rescales for stock splits; the table shows the raw filed numbers.${e.cusip_source?' Security ID '+esc(e.cusip_source)+'.':''}</p></div>`}
+/* next 13F: due 45 days after quarter end (next business day if that is a weekend or US federal holiday) */
+const iso=d=>d.toISOString().slice(0,10),utc=(y,m,d)=>new Date(Date.UTC(y,m,d)),nthMon=(y,m,n)=>{const f=utc(y,m,1).getUTCDay();return 1+(8-f)%7+7*(n-1)},lastMon=(y,m)=>{const l=utc(y,m+1,0);return l.getUTCDate()-((l.getUTCDay()+6)%7)};
+function usHolidays(y){const fx=[[0,1],[5,19],[6,4],[10,11],[11,25]].map(([m,d])=>{const t=utc(y,m,d),w=t.getUTCDay();return iso(w===6?utc(y,m,d-1):w===0?utc(y,m,d+1):t)});
+ return new Set([...fx,iso(utc(y,0,nthMon(y,0,3))),iso(utc(y,1,nthMon(y,1,3))),iso(utc(y,4,lastMon(y,4))),iso(utc(y,8,nthMon(y,8,1))),iso(utc(y,9,nthMon(y,9,2))),iso(utc(y,10,nthMon(y,10,4)))])}
+function f13Due(per){const [y,m,d]=per.split('-').map(Number);let t=utc(y,m-1,d+45);for(;;){const w=t.getUTCDay();if(w===0||w===6||usHolidays(t.getUTCFullYear()).has(iso(t)))t=new Date(t.getTime()+864e5);else break}return t}
+function f13Next(){const per=[...new Set(Object.values((f13data&&f13data.tickers)||{}).flatMap(e=>(e.quarters||[]).map(q=>q.period)))].sort(),last=per[per.length-1];if(!last)return null;
+ const [y,m]=last.split('-').map(Number),nm=m+3,np=iso(utc(y+(nm>12?1:0),(nm>12?nm-12:nm),0)),due=f13Due(np);
+ const lags=Object.values(f13data.tickers).flatMap(e=>(e.quarters||[]).map(q=>q.filed&&(Date.parse(q.filed)-Date.parse(q.period))/864e5)).filter(x=>x>0&&x<120).sort((a,b)=>a-b),lag=lags.length?lags[Math.floor(lags.length/2)]:null;
+ const today=new Date(),days=Math.ceil((due-Date.parse(iso(today)))/864e5);return {np,due,lag,days,exp:lag?new Date(Date.parse(np)+lag*864e5):null,last}}
+function f13NextHtml(compact){const n=f13Next();if(!n)return '';const ds=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),q=qLabel(n.np);
+ const when=n.days>0?`in ${n.days} day${n.days===1?'':'s'}`:n.days===0?'today':`${-n.days} day${n.days===-1?'':'s'} ago`;
+ const exp=n.exp?` BlackRock usually files about ${Math.round(n.lag)} days after quarter end, so expect it around <b>${ds(n.exp)}</b>.`:'';
+ return compact?`<p class="mut">Next 13F: ${q} (quarter ends ${ds(new Date(n.np+'T00:00:00Z'))}), due by <b>${ds(n.due)}</b> (${when}).</p>`:
+ `<div class="card"><h2>Next 13F: ${q}</h2><p>Quarter ends <b>${ds(new Date(n.np+'T00:00:00Z'))}</b>. Filing deadline <b>${ds(n.due)}</b> (${when}).${exp}</p><p class="mut">Latest quarter in the data: ${qLabel(n.last)}. Until the next filing, new 13D/13G filings are the only fresh signal.</p></div>`}
 function f13Leaders(){const rows=[];for(const [t,e] of Object.entries(f13data.tickers)){const s=adjSeries(e.quarters||[]);if(s.length<2)continue;const x=s[s.length-1],p=s[s.length-2];
   if(x.raw>0&&p.adj>0&&x.pct!=null)rows.push({t,name:(e.names&&e.names[0])||'',pct:x.pct,d:x.d,per:x.p,prev:p.p})}
  const up=rows.filter(r=>r.pct>0).sort((a,b)=>b.pct-a.pct).slice(0,6),dn=rows.filter(r=>r.pct<0).sort((a,b)=>a.pct-b.pct).slice(0,6);
@@ -300,7 +314,7 @@ function f13Leaders(){const rows=[];for(const [t,e] of Object.entries(f13data.ti
 function renderF13Auto(){const el=$('#f13Auto');if(!el)return;const ts=f13data&&f13data.tickers?Object.keys(f13data.tickers).filter(t=>(f13data.tickers[t].quarters||[]).length).sort():[];
  if(!ts.length){el.innerHTML='<div class="card mut">No automatic 13F data yet. The daily job collects it for the watch list.</div>';return}
  if(!f13Sel||!ts.includes(f13Sel))f13Sel=ts.includes('NVDA')?'NVDA':ts[0];
- el.innerHTML=f13Leaders()+`<div class="card"><h2>Holding over time</h2><label>Company (${ts.length} watched${f13data.updated?' · updated '+f13data.updated:''})</label><select id="f13Pick">${ts.map(t=>{const nm=((f13data.tickers[t].names||[])[0]||'').slice(0,26);return `<option value="${esc(t)}"${t===f13Sel?' selected':''}>${esc(t)}${nm?' · '+esc(nm):''}</option>`}).join('')}</select></div><div id="f13One">${f13Panel(f13Sel)}</div>`;
+ el.innerHTML=f13NextHtml()+f13Leaders()+`<div class="card"><h2>Holding over time</h2><label>Company (${ts.length} watched${f13data.updated?' · updated '+f13data.updated:''})</label><select id="f13Pick">${ts.map(t=>{const nm=((f13data.tickers[t].names||[])[0]||'').slice(0,26);return `<option value="${esc(t)}"${t===f13Sel?' selected':''}>${esc(t)}${nm?' · '+esc(nm):''}</option>`}).join('')}</select></div><div id="f13One">${f13Panel(f13Sel)}</div>`;
  const one=$('#f13One');wireF13(one);
  $('#f13Pick').onchange=ev=>{f13Sel=ev.target.value;one.innerHTML=f13Panel(f13Sel);wireF13(one)};
  el.querySelectorAll('.lead').forEach(b=>b.onclick=()=>{f13Sel=b.dataset.t;$('#f13Pick').value=f13Sel;one.innerHTML=f13Panel(f13Sel);wireF13(one);one.scrollIntoView({behavior:'smooth',block:'start'})})}
