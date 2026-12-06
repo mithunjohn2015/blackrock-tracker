@@ -1,0 +1,23 @@
+name: Probe filers (one-off)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: daily-data
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Probe
+        env:
+          TRACKER_CONTACT: ${{ secrets.TRACKER_CONTACT || 'blackrock-tracker github-actions' }}
+        run: python scripts/probe.py
+      - name: Commit result
+        run: |
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/probe.json
+          git diff --cached --quiet || git commit -m "Probe result $(date -u +%F)"
+          git pull --rebase -q
+          git push
