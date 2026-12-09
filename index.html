@@ -35,10 +35,11 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v17</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v18</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
+ <div class="card links"><h2>Latest BlackRock filings (13D/13G, automatic)</h2><div id="autoF"></div></div>
  <div class="card">
   <label>ETF</label><select id="dEtf"></select>
   <div class="row"><div><label>From</label><select id="dFrom"></select></div><div><label>To</label><select id="dTo"></select></div></div>
@@ -97,7 +98,6 @@ details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </section>
 
 <section id="src" class="hide">
- <div class="card links"><h2>Latest BlackRock 13D/13G filings (automatic)</h2><div id="autoF"></div></div>
  <div class="card links">
   <h2>Faster signals (open in browser)</h2>
   <p class="mut">Live loading from SEC/iShares isn't possible inside a web page (those sites block it), so these open the official pages.</p>
