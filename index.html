@@ -35,7 +35,7 @@ a{color:var(--acc)}.links a{display:block;padding:10px 0;border-top:1px solid va
 .lead{display:flex;justify-content:space-between;gap:8px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
 details summary{font-size:13px}.msg{margin-top:8px;font-size:13px}
 </style></head><body>
-<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v18</span></h1>
+<h1>BlackRock Tracker <span class="mut" style="font-weight:400;font-size:12px">v19</span></h1>
 <nav><button data-t="diff" class="on">Changes</button><button data-t="imp">Import</button><button data-t="flw">Flows</button><button data-t="cmp">Company</button><button data-t="f13">13F</button><button data-t="src">Links</button><button data-t="bak">Backup</button></nav>
 
 <section id="diff">
@@ -325,7 +325,7 @@ const prevTxt=f=>f.prev_pct!=null||f.prev_shares!=null?` · was ${f.prev_shares!
 function filingRow(f){return `<a href="${f.url}" target="_blank" rel="noopener" style="${f.dir==='up'?'border-left:4px solid var(--buy);padding-left:8px;background:rgba(10,125,79,.08)':''}"><b>${(f.subject||'Unknown company').replace(/</g,'&lt;')}</b>${dirTxt(f)}<br><span>${stakeTxt(f)}${prevTxt(f)}</span><br><span class="mut">${f.form} · filed ${f.filed}</span></a>`}
 function renderFilings(){const el=$('#autoF');if(!el)return;
  const ups=filingsData.filter(f=>f.dir==='up').length,list=onlyUp?filingsData.filter(f=>f.dir==='up'):filingsData;
- el.innerHTML=(status?`<p class="mut">Auto-updated ${status.updated}${status.errors&&status.errors.length?' · ⚠ '+status.errors.length+' source(s) failed last run':''}${status.with_stake!=null?` · stake read for ${status.with_stake}/${status.filings} filings`:''}</p>`:'')+
+ el.innerHTML=(status?`<p class="mut">Checked the SEC on ${status.updated}. Newest filing found: <b>${filingsData.reduce((m,f)=>f.filed>m?f.filed:m,'')||'none'}</b>${status.updated&&filingsData.length?` (${Math.max(0,Math.round((Date.parse(status.updated)-Date.parse(filingsData.reduce((m,f)=>f.filed>m?f.filed:m,'')))/864e5))} days before the check)`:''}. No new filings in between means BlackRock hasn’t filed any; it files in bursts, mostly around Feb, May, Aug and Nov.</p><p class="mut">Updated ${status.updated}${status.errors&&status.errors.length?' · ⚠ '+status.errors.length+' source(s) failed last run':''}${status.with_stake!=null?` · stake read for ${status.with_stake}/${status.filings} filings`:''}</p>`:'')+
  `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyUp" style="width:auto" ${onlyUp?'checked':''}> Only show increases (${ups})</label>`+
  (list.length?list.slice(0,40).map(filingRow).join(''):`<p class="mut">${filingsData.length?'No increases found yet.':'No automatic filings yet (the daily job fills this in).'}</p>`);
  const c=$('#onlyUp');if(c)c.onchange=()=>{onlyUp=c.checked;renderFilings()}}
